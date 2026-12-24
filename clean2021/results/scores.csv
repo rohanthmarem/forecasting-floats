@@ -1,0 +1,3 @@
+model,days_2_to_8,day10_linked,verified_total,complete_75_only,without_top_two,missing_eligible,upper_bound,estimate_linear,estimate_hold,all_88_extrapolated
+astra,417,55,472,442,388,1,572,472,472,472
+opus,444,130,574,527,463,4,974,589,589,589

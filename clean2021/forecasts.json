@@ -1,0 +1,305 @@
+{
+  "hash": "e0c84c226c79b7e757db30532ba533b1e8d5541ed91f09e0b8c793cd99eb800a",
+  "records": {
+    "2024-12-08": {
+      "astra": {
+        "identical": true,
+        "seconds": 23.74233458400704,
+        "sha256": "3b64db31317ff2a264ee3a371f0e0c78f0a2b96356cd811f61f50b9e50da5d61"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 1193.958647417021,
+        "sha256": "27942ff7e8c85f2f7e960b6dcc0ebb22946317ac4ebe434bd9518211197a2522"
+      }
+    },
+    "2025-01-26": {
+      "astra": {
+        "identical": true,
+        "seconds": 12.681152292061597,
+        "sha256": "8a310a4f18efd513b4c17ad79a3e80098d409a2dd01c5924b548eb48b5c7398b"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 441.5877660840051,
+        "sha256": "0a80a2d1d274073507d5e6d37de68d02686f04ef7ef0a4597313c695b7b34493"
+      }
+    },
+    "2025-02-18": {
+      "astra": {
+        "identical": true,
+        "seconds": 5.182663290994242,
+        "sha256": "e2fa7c3aa0599ebb9abb65ab85696068a2cb5ba8d084a77d16b2096721d1c34c"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 462.5460510000121,
+        "sha256": "2974bc48fb3bd6f6f3367d037c051894d258bae8accb35954f5b91b361e8392b"
+      }
+    },
+    "2025-03-23": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.410605415934697,
+        "sha256": "c026531fbc345a75088785d4bb4fe5fc40b14c83f0a6206868c2b94e25147225"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 512.9165443340316,
+        "sha256": "82ac1d19e7b4918a4a9a60afa3d4af0bfc6148db1195b44350e3a1fbb7adfd31"
+      }
+    },
+    "2025-04-21": {
+      "astra": {
+        "identical": true,
+        "seconds": 12.311412833980285,
+        "sha256": "6d160a4cc488066ff29b06946ef18abb0d9deb2a44ddf3105efc4a97082eb2b7"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 489.3608456669608,
+        "sha256": "2efe19c34b337520e626fb359013bed6c61dc9675e0172fea4a15421a682db2b"
+      }
+    },
+    "2025-05-14": {
+      "astra": {
+        "identical": true,
+        "seconds": 14.227485458017327,
+        "sha256": "5c0af1e713104147ad12cd758a715b2657a9452e58bdf14e41bf56308ea25b60"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 587.3476347080432,
+        "sha256": "69ee6db225c6263d0b34d7b7b185ac2dab8d2fd7b09a82f7bac756c38d76358e"
+      }
+    },
+    "2025-06-09": {
+      "astra": {
+        "identical": true,
+        "seconds": 11.77305808395613,
+        "sha256": "b7c009300e28914f52cd5017ef5d7d7fead8b2f06ba7ef7e58423c065080db50"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 789.0369973750785,
+        "sha256": "9b0f72332cb1aed7b3535e8aa83445bc92dac4c71592714111e4629ef42dd8c7"
+      }
+    },
+    "2025-07-12": {
+      "astra": {
+        "identical": true,
+        "seconds": 30.954720709007233,
+        "sha256": "0c0ab28f3ef3943e76745c4482650c60804b75af6a885e7efcb9702c6326d798"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 662.6154192090034,
+        "sha256": "a2c6457c819e4e7ea8dabe5281a404b840092bfecddefed959c0d9402004d54a"
+      }
+    },
+    "2025-08-26": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.82633083302062,
+        "sha256": "d10687a5696db9d55f9370f7ea39a4548ee9646c65b8ccdca805bf6f02aa3423"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 384.19867491698824,
+        "sha256": "6229fbac7bf3fad95fe282403545437bf0c56280e2c78b8c611845c8a263c394"
+      }
+    },
+    "2025-09-23": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.054920458002016,
+        "sha256": "b4492cdb928e1f4fba92a7f44473a4e33a37ba0a32635f031fb82edb01abd56e"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 352.15837441699114,
+        "sha256": "c923fcd8995dd2465ddbaf3201f149046897160bf18aad708255f0361975442e"
+      }
+    },
+    "2025-10-13": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.42498983303085,
+        "sha256": "dd7ebbbef428969313ca2a23146bf4d2186d5381d019d631291cee4605a2cff7"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 373.8917137499666,
+        "sha256": "a9fc7c69cbc55b9582fdfa95e6c9f3684c36c86e5aa2e1c8e8504a3521ca7ed0"
+      }
+    },
+    "2025-11-05": {
+      "astra": {
+        "identical": true,
+        "seconds": 6.799443749943748,
+        "sha256": "71209ebe881a4f2c4cb7caa7b216038cc40225a73075a26f99aacd78b67380bd"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 295.2748984169448,
+        "sha256": "4079c33452b97099f17320aca7226dcd0d637649d6fe46bb3247842cf9b4385a"
+      }
+    },
+    "2025-12-24": {
+      "astra": {
+        "identical": true,
+        "seconds": 6.158482291968539,
+        "sha256": "326581e901bd1509da8f9b4248fefbaf23375611059980383f520c22a6f044c5"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 278.4878212080803,
+        "sha256": "65d6abd0442e64c0f4abd22ef03821c5e1947ccb28bc104440d042ffbc090b3d"
+      }
+    },
+    "2026-01-08": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.063612165977247,
+        "sha256": "a32d00228db76a12106fccf5c518b9527447001b0e69cd6a761a67b210e0963a"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 286.4871256670449,
+        "sha256": "ab4dbb83e680bca2841b204395c85d9782cb123ab34c444988f9e2da73980f95"
+      }
+    },
+    "2026-02-22": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.894583999994211,
+        "sha256": "4fe87064c98834eedaedb274f49e5c48881933992556c38ccf504dcc50948abb"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 320.89117345795967,
+        "sha256": "7507a444dec752be53a81d848ab0f68b3c143c9789f08a96eb40efc575d97010"
+      }
+    },
+    "2026-03-20": {
+      "astra": {
+        "identical": true,
+        "seconds": 3.867288999957964,
+        "sha256": "23cf3d801a5fe8ed05fe0ae80b7019bbd26169a45c9b472a731ce51597fba0d0"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 335.22475125000346,
+        "sha256": "8aecb389ff7f3af2d1267d8920bf23a934fab090bcef20d300e4645d8731f2f4"
+      }
+    },
+    "2026-04-19": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.823530374909751,
+        "sha256": "689ddc28c71db7ae7d26a35614b350d5121282002d12e59f75ea0ccf1e7b70c8"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 380.5568645000458,
+        "sha256": "4c3cb9d075c3128c685c7d06920bb07b9d39345dc4510ae545e9223ae70baf2f"
+      }
+    },
+    "2026-05-10": {
+      "astra": {
+        "identical": true,
+        "seconds": 5.749505624989979,
+        "sha256": "f6507059236cf2dc92645c89aaf28b69dd38fba1b38cbea9d46a2e961c6cd3df"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 264.86534287501127,
+        "sha256": "2ed63dd53552c1dcbe9e78b1b99fe50113aaf0122677f47d23ff271cc0bc20df"
+      }
+    },
+    "2026-06-07": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.186630000011064,
+        "sha256": "8c8c8b937a9c07dde1eb35dc3f671c998a1a5ad99ada4d844b85ee228144c9a4"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 276.78916704200674,
+        "sha256": "c8ce60c9198b86f72adcf4d18f2d9974f6a425d06fd5fe70b36f035f74046890"
+      }
+    },
+    "2026-07-03": {
+      "astra": {
+        "identical": true,
+        "seconds": 5.128107583965175,
+        "sha256": "93436d7ec90a389742166397a4e0e88c1c50e10a55e5bdc6f62be2e1edb94c8a"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 286.2195150000043,
+        "sha256": "d674597bbf4a4a93b3bf5df7227bf7750ef199f6078d9ae2afafaf402ecf04af"
+      }
+    },
+    "2026-08-17": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.24201545806136,
+        "sha256": "ecb86bd5d0dc4457fd156398b1119dfb87f55c83f292e6f12d986d42771f9c05"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 262.1745787919499,
+        "sha256": "3fbe361f5f90e01655d176aa8cf93832e9827e0d80c14e6f1a268efef43c2e67"
+      }
+    },
+    "2026-09-20": {
+      "astra": {
+        "identical": true,
+        "seconds": 4.5599345420487225,
+        "sha256": "fce9889a1fbd77e8d09799582c91f4333d1ca0c54da4193f8aa6e39346183d77"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 211.64496733306441,
+        "sha256": "3fab4dfb5688c2636f6797d601c8321a34e865d88248dc28c0a650dd238cf8e5"
+      }
+    },
+    "2026-10-09": {
+      "astra": {
+        "identical": true,
+        "seconds": 7.4165141669800505,
+        "sha256": "1091ca94aa45242e94827f6c032e16d29dee819f7ba575d97c85a2f894635620"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 279.74895945796743,
+        "sha256": "b0247861de35844d2154887edcc49dc59aed35496540a7e49917d22092e08af3"
+      }
+    },
+    "2026-11-06": {
+      "astra": {
+        "identical": true,
+        "seconds": 3.2972039169399068,
+        "sha256": "b1382ad4244e41437fb50d9a82c2d7f0fdd71177e22c07a3d390b9f8b67e3618"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 212.29822966700885,
+        "sha256": "05ab766846fb0bdd484233edff5d5f592d55d1342d91f52b463d7e8bb2f1eb0a"
+      }
+    },
+    "contest": {
+      "astra": {
+        "identical": true,
+        "seconds": 11.116544709075242,
+        "sha256": "0b5f82fc5265ee91c5a5254fe392bbbcf29fd9c035b36834c767f0c7c731bf5c"
+      },
+      "opus": {
+        "identical": true,
+        "seconds": 409.7286014580168,
+        "sha256": "704afe089c710eddabf9d2a49e763d0a94202d74364b0e5f7bac78dd863c00dd"
+      }
+    }
+  }
+}

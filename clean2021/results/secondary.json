@@ -1,0 +1,215 @@
+{
+  "builds": {},
+  "context": {},
+  "deciding": {
+    "astra vs opus": {
+      "dates": 24,
+      "dates_won": 9,
+      "interval": [
+        -2.253583265411352,
+        1.1934054553449416
+      ],
+      "sign_flip_p": 0.5293692350387573,
+      "skill_lead": -0.5300889050332053,
+      "verdict": "practically equal"
+    }
+  },
+  "entries": {
+    "astra": {
+      "by_lead": {
+        "2": {
+          "capped": 0.012,
+          "displacement_ratio": 0.944,
+          "mean_km": 20.278,
+          "median_km": 15.385,
+          "p90_km": 39.767,
+          "within_16km": 0.524,
+          "within_32km": 0.842,
+          "within_4km": 0.06,
+          "within_8km": 0.202
+        },
+        "4": {
+          "capped": 0.014,
+          "displacement_ratio": 0.873,
+          "mean_km": 41.606,
+          "median_km": 32.663,
+          "p90_km": 80.19,
+          "within_16km": 0.177,
+          "within_32km": 0.491,
+          "within_4km": 0.016,
+          "within_8km": 0.047
+        },
+        "6": {
+          "capped": 0.012,
+          "displacement_ratio": 0.829,
+          "mean_km": 61.685,
+          "median_km": 49.445,
+          "p90_km": 117.936,
+          "within_16km": 0.083,
+          "within_32km": 0.266,
+          "within_4km": 0.006,
+          "within_8km": 0.022
+        },
+        "8": {
+          "capped": 0.015,
+          "displacement_ratio": 0.794,
+          "mean_km": 81.17,
+          "median_km": 66.695,
+          "p90_km": 153.267,
+          "within_16km": 0.05,
+          "within_32km": 0.165,
+          "within_4km": 0.006,
+          "within_8km": 0.015
+        },
+        "10": {
+          "capped": 0.013,
+          "displacement_ratio": 0.785,
+          "mean_km": 98.51,
+          "median_km": 83.617,
+          "p90_km": 186.244,
+          "within_16km": 0.034,
+          "within_32km": 0.112,
+          "within_4km": 0.003,
+          "within_8km": 0.01
+        }
+      },
+      "darpa_points_2021_rules": 11506,
+      "imputed_rows": 0,
+      "loss": 0.8382180228328515,
+      "matrix": {
+        "all": {
+          "2": 43.6,
+          "4": 35.9,
+          "6": 30.8,
+          "8": 26.4,
+          "10": 23.8
+        },
+        "fast": {
+          "2": 50.4,
+          "4": 40.5,
+          "6": 35.4,
+          "8": 29.4,
+          "10": 26.6
+        },
+        "medium": {
+          "2": 44.2,
+          "4": 38.2,
+          "6": 32.3,
+          "8": 29.6,
+          "10": 26.8
+        },
+        "slow": {
+          "2": 21.5,
+          "4": 18.9,
+          "6": 16.7,
+          "8": 13.9,
+          "10": 13.4
+        }
+      },
+      "scored_checkpoints": 10379,
+      "skill": 29.501285391966213,
+      "skill_all_buoys": 29.325804721698844,
+      "skill_pooled_tracks": 29.458323982592816,
+      "skill_uncapped_km": 30.610556847035785,
+      "stationary_mean_km": 27.92005349414325
+    },
+    "opus": {
+      "by_lead": {
+        "2": {
+          "capped": 0.009,
+          "displacement_ratio": 0.892,
+          "mean_km": 19.924,
+          "median_km": 15.411,
+          "p90_km": 38.964,
+          "within_16km": 0.521,
+          "within_32km": 0.847,
+          "within_4km": 0.061,
+          "within_8km": 0.218
+        },
+        "4": {
+          "capped": 0.013,
+          "displacement_ratio": 0.855,
+          "mean_km": 40.693,
+          "median_km": 32.2,
+          "p90_km": 78.205,
+          "within_16km": 0.197,
+          "within_32km": 0.496,
+          "within_4km": 0.015,
+          "within_8km": 0.055
+        },
+        "6": {
+          "capped": 0.016,
+          "displacement_ratio": 0.833,
+          "mean_km": 60.996,
+          "median_km": 47.622,
+          "p90_km": 118.534,
+          "within_16km": 0.094,
+          "within_32km": 0.296,
+          "within_4km": 0.011,
+          "within_8km": 0.031
+        },
+        "8": {
+          "capped": 0.019,
+          "displacement_ratio": 0.807,
+          "mean_km": 80.797,
+          "median_km": 64.542,
+          "p90_km": 154.714,
+          "within_16km": 0.047,
+          "within_32km": 0.178,
+          "within_4km": 0.003,
+          "within_8km": 0.012
+        },
+        "10": {
+          "capped": 0.021,
+          "displacement_ratio": 0.788,
+          "mean_km": 98.863,
+          "median_km": 80.587,
+          "p90_km": 188.077,
+          "within_16km": 0.028,
+          "within_32km": 0.126,
+          "within_4km": 0.002,
+          "within_8km": 0.008
+        }
+      },
+      "darpa_points_2021_rules": 11467,
+      "imputed_rows": 0,
+      "loss": 0.8319153536796193,
+      "matrix": {
+        "all": {
+          "2": 44.5,
+          "4": 37.3,
+          "6": 31.6,
+          "8": 26.8,
+          "10": 23.8
+        },
+        "fast": {
+          "2": 49.7,
+          "4": 40.7,
+          "6": 34.8,
+          "8": 28.6,
+          "10": 24.1
+        },
+        "medium": {
+          "2": 45.6,
+          "4": 39.2,
+          "6": 32.8,
+          "8": 29.6,
+          "10": 26.9
+        },
+        "slow": {
+          "2": 26.1,
+          "4": 24.2,
+          "6": 21.0,
+          "8": 17.4,
+          "10": 16.9
+        }
+      },
+      "scored_checkpoints": 10379,
+      "skill": 30.031374296999434,
+      "skill_all_buoys": 29.79019700602955,
+      "skill_pooled_tracks": 29.967333687744212,
+      "skill_uncapped_km": 31.093115951320637,
+      "stationary_mean_km": 32.08922756931648
+    }
+  }
+}

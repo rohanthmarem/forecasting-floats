@@ -1,0 +1,100 @@
+{
+ "settings": {
+  "seed": 20,
+  "window_hours": 3,
+  "history_days": 7.5,
+  "slab_damping": 0.4,
+  "step_hours": 6,
+  "neighbour_km": 150,
+  "most_observations": 600,
+  "waves": 128,
+  "blend_days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "blend_share": [
+   0.15,
+   0.37,
+   0.5,
+   0.78,
+   0.9,
+   1.0
+  ],
+  "wind_error_floor": 0.4,
+  "wind_error_growth": 0.15,
+  "wind_error_gap": 0.7,
+  "wind_error_days": 2.5,
+  "response_mean": [
+   0.75,
+   0.0219,
+   -0.0017,
+   0.006,
+   0.0008
+  ],
+  "response_spread": [
+   0.2,
+   0.004,
+   0.004,
+   0.003,
+   0.003
+  ],
+  "rest_hours": 36,
+  "rest_km": 0.7,
+  "blur": 1.2,
+  "least_blur_km": 2.5,
+  "hurry_seconds": 1300,
+  "correction_days": 50
+ },
+ "models": [
+  {
+   "smoothing_km": 30.0,
+   "wave_speed": 2.2,
+   "members": 1000,
+   "covariance": {
+    "eddy_floor": 0.0034,
+    "eddy_ratio": 0.47,
+    "small_km": 20.0,
+    "large_km": 50.5,
+    "small_share": 0.09,
+    "small_days": 2.7,
+    "large_days": 8.0,
+    "westward": 0.028,
+    "slip": 0.0114,
+    "slip_energy": 0.1,
+    "slip_days": 4.8,
+    "inertial": 0.0785,
+    "inertial_days": 0.8155,
+    "tidal": 0.0348,
+    "tidal_days": 1.367,
+    "noise": 0.0032
+   }
+  },
+  {
+   "smoothing_km": 30.0,
+   "wave_speed": 2.7,
+   "members": 1000,
+   "covariance": {
+    "eddy_floor": 0.0034,
+    "eddy_ratio": 0.45,
+    "small_km": 20.6,
+    "large_km": 50.0,
+    "small_share": 0.2,
+    "small_days": 3.25,
+    "large_days": 12.0,
+    "westward": 0.018,
+    "slip": 0.0318,
+    "slip_energy": 0.05,
+    "slip_days": 0.1817,
+    "inertial": 0.0615,
+    "inertial_days": 2.85,
+    "tidal": 0.042,
+    "tidal_days": 1.038,
+    "noise": 0.0097
+   }
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+FORCING FILES
+
+Every file is a NumPy .npz archive. Open it with numpy.load. Times are Unix timestamps in UTC.
+All files in an input folder were published at or before that folder's cutoff.
+
+Common to every file
+  issued      start time of the model run
+  valid       time the field is valid for
+  published   time the file appeared on the public server
+
+wind/gfs_<YYYYMMDDHH>_<LLL>.npz and wind/gefs_<YYYYMMDDHH>_<LLL>.npz
+  The name gives the run start (UTC) and the lead time in hours.
+  wind        float32, shape (2, 93, 185): eastward then northward wind 10 m above the surface, m/s
+  grid        latitude 14 + 0.5 i for i = 0..92, longitude -86 + 0.5 j for j = 0..184, degrees north and east
+  gfs         NOAA GFS. The 12 UTC run on the cutoff date, leads 0 to 246 every 6 hours,
+              and leads 0 and 3 from each of the 30 six-hourly runs before it
+  gefs        NOAA GEFS ensemble mean. The 06 UTC run on the cutoff date, leads 0 to 252 every 6 hours
+
+waves/wave_<YYYYMMDDHH>_<LLL>.npz
+  fields      float32, shape (3, 93, 185): significant wave height in m, primary wave period in s,
+              primary wave direction in degrees clockwise from north that the waves come from
+  grid        same as wind. Land and missing cells are 0
+  source      NOAA GFS wave model. The 12 UTC run on the cutoff date, leads 0 to 246 every 6 hours,
+              and lead 0 from each of the 25 six-hourly runs before it
+
+sea/ssh_<YYYYMMDD>_021.npz
+  surf_el     int16, shape (501, 1062): sea surface height in mm. -30000 marks land or missing
+  lat, lon    float64 coordinates of the rows and columns, degrees north and east
+  source      HYCOM 12 UTC runs from one, two and three days before the cutoff date, lead 21 hours.
