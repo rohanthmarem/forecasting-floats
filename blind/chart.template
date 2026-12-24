@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blind North Atlantic forecasts</title>
+<style>
+:root{--ink:var(--foreground,#143242);--quiet:var(--muted-foreground,#566877);--rule:var(--border,#d8e0e7);--model:var(--chart-1,#0878b6);--control:var(--chart-2,#07886d);--paper:var(--background,#fff);--tint:color-mix(in srgb,var(--model) 9%,transparent);--grey:color-mix(in srgb,var(--ink) 6%,transparent);--radius-small:6px}
+*{box-sizing:border-box}
+html,body{margin:0;font:13px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:900px;margin:0 auto}
+button,select{border:none;cursor:pointer;font:inherit;color:var(--ink);background:transparent;border-radius:var(--radius-small);white-space:nowrap}
+select{padding:4px 4px;border:1px solid var(--rule)}
+option{background:var(--paper);color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--model);outline-offset:2px}
+button{padding:4px 10px;color:var(--quiet)}
+button[aria-pressed=true]{color:var(--ink);background:var(--grey);font-weight:650}
+.tools,.modes,.legend,.key,.note,.foot{display:flex;align-items:center}
+.tools,.foot{justify-content:space-between;gap:7px}
+.tools{flex-wrap:wrap}
+.modes{border:1px solid var(--rule);padding:2px;border-radius:8px}
+.legend{font-size:12px;color:var(--quiet);gap:18px;flex-wrap:wrap;margin:11px 0}
+.key,.note{gap:6px}
+.key:before{content:"";background:var(--model);width:11px;height:7px;border-radius:2px}
+.comp:before{background:var(--control)}
+.note{margin-left:auto}
+header{color:var(--quiet);font-size:11.5px}
+.row{display:grid;grid-template-columns:89px 35px minmax(0,1fr) 54px 62px;align-items:center;gap:10px}
+header.row{height:28px}
+.row:not(header){height:36px;border-top:1px solid var(--rule)}
+.row span.num{text-align:right}
+.date{white-space:nowrap}
+.count{color:var(--quiet);text-align:center}
+.plot{position:relative;display:grid;gap:3px;align-content:center;height:100%;min-width:0}
+.plot i{display:block;width:var(--size);height:7px;border-radius:0 2px 2px 0;background:var(--model)}
+.plot i+i{background:var(--control)}
+.focus{background:var(--tint)}
+.focus .date,.value{font-weight:670}
+.date small{color:var(--quiet);font-size:11px}
+.focus .date small{color:var(--ink)}
+.plot .tick,.plot .top,.plot .origin,.marker{position:absolute;font-size:11px;color:var(--quiet)}
+.plot .tick{left:var(--at);transform:translateX(-50%)}
+.plot .origin{left:0}
+.plot .top{right:0}
+.plot .tick,.plot .top,.plot .origin{top:6px}
+.marker{left:var(--at);top:0;bottom:0;border-left:1px dashed var(--ink);opacity:.75}
+.empty{grid-column:3 / -1;color:var(--quiet);font-size:12px}
+.foot{color:var(--quiet);font-size:11.5px;border-top:1px solid var(--rule);padding-top:10px;flex-wrap:wrap}
+.dashed{display:inline-block;height:5px;width:16px;border-top:1px dashed var(--ink);margin-right:5px}
+.primary{display:inline-flex;align-items:center;gap:6px}
+.primary:before{content:"";width:12px;height:10px;background:var(--tint);border:1px solid color-mix(in srgb,var(--model) 25%,transparent);border-radius:2px}
+@media(max-width:550px){
+ html,body{font-size:12px}.row{grid-template-columns:69px 22px minmax(0,1fr) 38px 47px;gap:6px}header,header .plot span{font-size:10.5px}
+ .date small{font-size:10px}.legend{gap:8px;font-size:11.5px}.tools{gap:4px;font-size:11.5px}
+ .foot{font-size:10.5px;gap:5px}.tools button{padding:4px 7px}.note{margin-left:0}
+}
+@media(max-width:370px){.row{grid-template-columns:60px 19px minmax(0,1fr) 37px 43px;gap:4px}.date{font-size:11px}.legend{gap:7px}.tools button{padding:4px}.foot{flex-direction:column;align-items:start}}
+</style>
+</head>
+<body>
+<main>
+<div class="tools">
+ <div class="modes" aria-label="Metric" role="group"><button id="points" aria-pressed="true">Points</button><button id="distance" aria-pressed="false">Median error</button></div>
+ <select aria-label="Forecast day" id="day"><option value="0">Day 2</option><option value="1">Day 4</option><option value="2">Day 6</option><option value="3">Day 8</option><option value="4" selected>Day 10</option></select>
+ <select aria-label="Compare against" id="choice"><option value="gps">GPS only</option><option value="velocity">3-day velocity</option><option value="persistence">Last position</option></select>
+</div>
+<div class="legend"><span class="key">Full model</span><span class="key comp" id="other"></span><span class="note" id="metric"></span></div>
+<div id="plot" aria-live="polite"></div>
+<div class="foot"><span class="primary">Preselected test</span><span id="reference"></span></div>
+</main>
+<script id="data" type="application/json">DATA_PLACEHOLDER</script>
+<script>
+const dataset=JSON.parse(document.getElementById('data').textContent)
+const el=id=>document.getElementById(id)
+let metric=0
+const shorthand={gps:'GPS',velocity:'Velocity',persistence:'Fixed'}
+function chart(){
+ const index=Number(el('day').value)
+ const compare=el('choice').value
+ const point=metric===0
+ const ceiling=point?[140,240,400,600,800][index]:[50,90,130,180,180][index]
+ const active=point&&index===4
+ const pct=n=>100*n/ceiling+'%'
+ const guide=active?dataset.reference:ceiling/2
+ const format=n=>point?String(n):n.toFixed(1)
+ el('other').textContent=el('choice').selectedOptions[0].textContent
+ el('points').setAttribute('aria-pressed',String(point))
+ el('distance').setAttribute('aria-pressed',String(!point))
+ el('metric').textContent=point?'Cumulative · higher is better':'km · lower is better'
+ el('reference').innerHTML=active?'<span class="dashed"></span>498 · 2021 DARPA winner, different buoys':point?'All checkpoints through day '+dataset.days[index]:'Buoys with verified positions through day '+dataset.days[index]
+ let markup='<header class="row"><span>Start</span><span class="count" title="Buoy count">N</span><div class="plot"><span class="origin">0</span><span class="tick" style="--at:'+pct(guide)+'">'+guide+'</span><span class="top">'+ceiling+'</span></div><span class="num">Model</span><span class="num">'+shorthand[compare]+'</span></header>'
+ for(const row of dataset.dates){
+  const when=new Date(row.id+'T17:00:00Z')
+  const month=when.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+  const n=row.count&&(!point?row.scores.noon[index][2]:row.count)
+  const title=point?'Selected buoys':'Verified buoys'
+  markup+='<div class="row '+(dataset.primary===row.id?'focus':'')+'"><span class="date">'+month+' <small>’'+row.id.slice(2,4)+'</small></span><span class="count" title="'+title+'">'+n+'</span>'
+  if(!row.count){
+   markup+='<span class="empty">No eligible buoys</span></div>'
+   continue
+  }
+  const pair=[row.scores.noon[index][metric],row.scores[compare][index][metric]]
+  markup+='<div class="plot">'+pair.map(v=>'<i style="--size:'+pct(v)+'"></i>').join('')+(active?'<span class="marker" style="--at:'+pct(guide)+'"></span>':'')+'</div><span class="num value">'+format(pair[0])+'</span><span class="num">'+format(pair[1])+'</span></div>'
+ }
+ el('plot').innerHTML=markup
+}
+el('distance').onclick=()=>{metric=1;chart()}
+el('points').onclick=()=>{metric=0;chart()}
+el('day').onchange=el('choice').onchange=chart
+chart()
+</script>
+</body>
+</html>

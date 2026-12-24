@@ -1,0 +1,26 @@
+{
+  "cutoff": "2021-11-22T17:00:00+00:00",
+  "last_report": "2021-11-22T16:59:22+00:00",
+  "rows": 42064,
+  "forcing_files": 215,
+  "latest_publication": "2021-11-22T16:39:02+00:00",
+  "input_fingerprint": "eb870196894582a42de4b8cbc961afc34291aa15ec7a423f32dc359295d443c5",
+  "builds": {
+    "astra-1": "4e47f18da589f4e4e83d8251fb052062f649795f7bfb8ebb66850265dfbbc815",
+    "opus-1": "6e2cfa7fa83e8d4f17148700472f5bfae71f93eae1964bc2299cde8eb1b422d0"
+  },
+  "outputs": {
+    "astra-1": {
+      "point.csv": "db237e48c301c7105efbba3003629df713def8a49e3c83c51e72ce63c7fd8714",
+      "ensemble.csv": "94542541c7bf5cc1575b0f38c45cd4e5a7e8cb6f61b53b8e83739fb4d9cf77dd",
+      "contest": "e37e6e8ed27101dbb856f1008d1dcb3b41859797890aa1097b9d881c7885fc5d",
+      "identical_runs": 2
+    },
+    "opus-1": {
+      "point.csv": "0e3de460ee9aff6afbf82a2ec6f103a2dda64d4cabba5177e5ae90ecf361c9c3",
+      "ensemble.csv": "278eed1c615b05ba3c74af290541b3713b5dda5d6a1ac7809f60ab4f671263e9",
+      "contest": "5127aed5d59eef169dfcc025856e091ba2f90e5cac06b5b8d9dbc2919bc99699",
+      "identical_runs": 2
+    }
+  }
+}

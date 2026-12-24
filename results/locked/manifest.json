@@ -1,0 +1,26 @@
+{
+  "code": {
+    "assimilation.py": "9c939f1001a063169b80e41e4e408ca9f326f668d17af643ddfe440ed9a14e46",
+    "current.py": "dcf6118e02a033d9b42dc9136d31a4c973690d2de3f4b38a461081ae2e2a9c34",
+    "drift.py": "d365ea3b1983b49007b05177ac0878375a6c20c30784d4a2c6c657df4abf7418",
+    "ensemble.py": "4c685d7d50fb5e9cb6e440a92b994b21c66f527076d710b659421028ed8967e1",
+    "fields.py": "361bd091e8aacafebdd2f404af70eaba12ad82ca83122ce67470cb1e97d9bfef",
+    "freeze.py": "4b96d427103c0b94be6b6ec05f77be7dfc47462e23d1cfb27513e472e656c692",
+    "gps.py": "0be42848b3978500f93e5ca5db816407c26a0b2c4f52afef7e6ec322e5fe6a86",
+    "late.py": "f026ba51e8b4a870e1e310dd322a84266dff7878fa4b37c1461c8a0bb53a4f71",
+    "predict.py": "bf54bd05d418396c2d9a688e009d74e0fcbbd162b39498cef3525b7b6968ec27",
+    "replay.py": "b7c9a67c384bc36f122bebe4ac461cfd0c94da9b05442eb226c47247fc70e581",
+    "tracks.py": "baf21676b7fd112c78941f8dbaeb6fd65c66ab6f8ba3d3c452eb60e40bfe3f9d",
+    "weather.py": "179b600f71dd1458a415e8ab2357aa84782571086c993b038f5540fccce22fac"
+  },
+  "evening_limit": "2021-11-23T04:59:00+00:00",
+  "files_sha256": "5cca8860eaf27b765b303c3c67c9a837ce072ecc93803c5529cce33bb9e9b282",
+  "forecasts": {
+    "evening": "5c482e6f43f2387988a63c6619a3afd6a0c7fa17c926ea3fe9c90907c32af9de",
+    "gps": "5e9843fbde28fd329a68c3a1ad347147b9b1f499c1b6a23f98c54feebc87f23d",
+    "noon": "47c8d874e70f537c6ef6c20fd236f49666b2e3c2a498e7fa245b35c539f1324c",
+    "velocity": "68a4232b5cbe239905400cde3e2253592f472a14f362ef50070467f52ad217ef"
+  },
+  "observations_end_exclusive": "2021-11-22T17:00:00+00:00",
+  "primary": "noon"
+}
