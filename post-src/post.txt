@@ -1,0 +1,136 @@
+# Can an agent win an old DARPA challenge?
+> Picture a real basketball-sized buoy drifting across the Atlantic, and try to point to where it will be in 10 days.
+
+## 10 days in the Atlantic
+
+In late 2021, DARPA ran a public contest called Forecasting Floats in Turbulence, tracking 90 basketball-sized buoys reporting GPS positions every hour across the Atlantic. Competitors got 20 days of history and had to predict where each buoy would land on days 2, 4, 6, 8, and 10. Try guessing a day 10 spot below, then see how Claude Opus did on the same track.
+
+[[guess]]
+
+[Official rules](https://custom.cvent.com/2EA9DACA6FD445A9B9591C3F0C2F58F0/files/6372c91a68444c3ca8b24703e1cccd8b.pdf)
+
+- You predict each buoy's location on days **2**, **4**, **6**, **8**, and **10**.
+- Closer guesses earn you more points, and later days are worth more.
+- If you miss by more than **32** km, that buoy scores **0** for that check and all remaining ones, though you keep your earlier points.
+- If you are still eligible on day **10**, missing by less than **4** km earns you **100** points.
+
+[[scoring]]
+
+[Chris Wasson won with 498 points](https://www.darpa.mil/news/2021/turbulence-challenge-winners). Before testing any AI agent against him, I wanted two simple guesses I would try myself. One extends a buoy's average velocity over the last 3 days in a straight line, and the other just leaves the buoy at its last reported spot.
+
+If a buoy drifted 10 km east a day over the last three days, a straight line just guesses it will keep going 10 km east a day. If a complicated model cannot beat those two simple guesses, then all that extra engineering is pointless.
+
+## A messy dry run
+
+I started with a quick dry run in Codex. That first attempt scored an unofficial **620 points**, compared to Wasson's winning 498, 47 for staying put, and 44 for a straight line. My immediate reaction was "wait so did you actually beat it without cheating?"
+
+I could not say yes. The forecast program only saw restricted history, yet while picking a model the agent had opened the 30-day file with the answers and already knew the 498 target. I found no evidence it used those answers, though I could not rule out subtle influence either.
+
+The dry run also showed how harsh the early cutoff is. On buoy SPOT-1238, the forecast missed by 55.28 km on day 2 and then landed 18.19 km away on day 10. That day 10 guess would have earned 5 points, yet the day 2 miss wiped out every later day and left it with zero.
+
+## The 2021 replay
+
+Could an agent still beat 498 without any leakage? Leakage happens whenever future answers can shape the code during development, even if the finished forecast program never reads them.
+
+Since I already knew the answers, I started two fresh agents in separate projects with no prior conversation. One was GPT-6.3 Astra in Codex on persistent effort, and the other was Claude Opus 5.6 in Claude Code on max effort.
+
+During development, both agents got identical instructions to maximize points, with no contest name, target score, prior code, November files, or test dates. They only had 6 overlapping practice starts from June 6 to 11, 2021 on the same 94 drifters.
+
+I told the developer agents to stay offline, and afterward I went through their recorded tool calls. I found no sign that either one tried to look up the answers. Still, there was no operating system isolation during development, and I also cannot rule out that the models saw some of this data during training.
+
+Each agent wrote a Python program, and we took one locked submission from each. Before we ran either forecast, I copied those frozen files, recorded their SHA256 fingerprints, and randomized the buoy IDs. A fingerprint is a unique code generated from a file's exact bytes, so if even one character changes later, the code changes and you know.
+
+Each run executed in a fresh temporary folder with one case and the submitted code, using Python `-I` to ignore the user environment. macOS `sandbox-exec` blocked network access and blocked reads of answer files or other projects, while allowing runtime libraries, system paths, and writes inside the temporary folder. A smoke test with a dummy program confirmed it could not open the ID key or connect back to a local web server.
+
+The forecast cutoff was November 22 at 17:00 UTC, with buoy history ending at 16:59:22 UTC and all 215 wind, wave, and sea level files published by 16:39:02 UTC. A wind forecast for tomorrow is completely fair game as long as it was published before today's cutoff, because a real forecaster standing at that moment would have had it in hand.
+
+## How the agents moved a buoy
+
+I read through the recorded experiments and frozen code to see how both agents actually steer a simulated buoy. Both start from the same basic ingredients, using winds, currents estimated from sea surface height, and recent GPS positions. In the ocean, a small early miss drops the simulated buoy into a slightly different patch of water, and the local winds and currents there push it along a completely different path.
+
+Astra's development tests showed how much recent history matters. Its median two-day miss dropped from 23.8 km with a single GPS fix to 17.2 km with six hours of history, and then down to 15.3 km with four days. That told us the buoy's recent motion carries real information about the local flow. Astra also tried picking whichever single model fit a buoy's recent track best, and that approach did worse than blending them together.
+
+The frozen version of Astra blends three history windows, giving 50 percent weight to four days, 40 percent to five days, and 10 percent to three days, with variants that also differ on how long currents last. For each variant, the code steps out from the central prediction in 12 directions like hours on a clock. It then resamples the local wind and current along all 12 shifted paths and uses their average drift to nudge the main track back on course.
+
+Opus set up two models with 1,000 simulated tracks each, varying winds and unresolved motion.
+
+In a 400-path development test, Opus found no clear advantage over guessing the middle of the simulated paths at each checkpoint. It then used one set of simulated paths to pick all five pins together, accounting for the knockout rule, held out the rest as pretend answers, and estimated about 5 percent more expected contest points over picking the middle. Those numbers came strictly from simulation and offered no proof of real gain.
+
+Picking all five pins together lets an early day 2 guess shift slightly away from its safest spot. Giving up a small immediate reward on day 2 can keep the agent from getting knocked out early, leaving it eligible to collect bigger rewards on day 10.
+
+Later, Opus stress tested the setup by doubling the sea height values, which caused tiny grid noise to grow out of control. Damping that noise helped predict later sea maps and barely changed the drifter results.
+
+Both programs ran twice with identical outputs, and we locked those output hashes before scoring.[^1]
+
+An independent scorer checked all 88 eligible buoys out of 90, with 427 of 440 checks observed and 13 missing finals scoring zero.[^2]
+
+**Opus scored 574 points**, beating Wasson's official winning **498** by 76 points, with **Astra at 472**, **staying put at 47**, and **straight line at 44**. Opus already led Astra 444 to 417 on day 8, then added 130 on day 10 while Astra added 55.
+
+On the 75 buoys with complete 10-day tracks, Opus scored 527, Astra scored 442, staying put scored 45, and straight line scored 36. We cannot recalculate Wasson on that subset because we only have his 2021 total, not his code or per-buoy predictions. That makes this an unofficial historical replay, even if the gap is real.
+
+[[cutoff]]
+
+[[paths]]
+
+In the replay checkpoint files for SPOT-1249, both agents started out nearly tied at about 11.5 km off on day 2. By day 6, their paths had clearly separated, with Astra 44.1 km away and Opus 18.6 km away. On day 10, Astra finished 52.7 km off, and Opus landed just 7.64 km from the real buoy.
+
+That final Opus pin alone earned 40 of the final 102 point gap between the two agents. One lucky or sharp finish is fun to watch, and it still does not prove which specific design choice made the difference.
+
+## Testing two more years
+
+Could I trust those 2021 replay numbers to hold up on newer data? To find out if the models were actually getting closer, I took the same frozen programs and ran them across 24 previously tested monthly start dates from December 2024 through November 2026, which gave me 2,132 buoy starts.
+
+Across all 24 starts, the DARPA points came out to 11,506 for Astra, 11,467 for Opus, 9,788 for staying put, and 9,552 for the straight line, while I could not run Wasson on this set.
+
+Out of the 9,788 points for staying put, 3,737 came from just 28 nearly stationary buoy starts, meaning 1.3 percent of the starts accounted for 38 percent of the points.
+
+Before running the replay, I fixed the scoring so that every observed check counts for moving buoys even after an earlier mistake. If a buoy like SPOT-1238 misses badly on day 2, its day 10 position still counts toward the score.
+
+The new skill metric counts every observed check and sets aside stationary buoys whenever 90 percent of their prior 72-hour reports sit within 1 km of the last report.
+
+On this scale, a score of 30 means 30 percent less weighted error than staying put. A zero means the forecast matched staying put, and a negative number means it did worse than leaving the buoy alone.[^3]
+
+On moving buoys, **Opus scored 30.03** and **Astra scored 29.50**, while **staying put scored 0** and **straight line scored -8.28**. The two agents are practically tied within a plus or minus 3 point margin. A 95 percent interval for Opus minus Astra runs from -1.19 to 2.25.
+
+[[comparison]]
+
+Raw distance shows what is happening. On day 2, a straight line has a median error of 23.5 km compared to 30.4 km for staying put, while both agents sit at 15.4 km. By day 10, a straight line blows out to 136.4 km, worse than staying put at 114 km, while Opus holds 80.6 km and Astra holds 83.6 km.
+
+[[distance]]
+
+Once a buoy turns, a straight line keeps going the wrong way, and the mistake gets bigger each day. That is why we needed staying put as a second baseline too.
+
+## Where would you actually look?
+
+When day 10 median errors sit at 80.6 km for Opus and 83.6 km for Astra, a single pin misses the real story. Imagine two groups of simulated paths splitting to go opposite ways around an ocean eddy, leaving an empty gap between them. A single average guess can land right in that empty water where no simulated buoy ever went, which is why uncertainty matters so much.
+
+The [US Coast Guard’s SAROPS](https://www.dcms.uscg.mil/Our-Organization/Assistant-Commandant-for-Acquisitions-CG-9/International-Acquisition/SAROPS/) handles this by simulating thousands of particles and factoring in object types and past search areas. A life raft and a buoy respond differently to wind, so our buoy replay does not validate real rescue operations.
+
+[NOAA’s WebGNOME](https://gnome.orr.noaa.gov/doc/uncertainty.html) takes a related approach for oil spills. It maps out uncertainty regions to show where oil could travel when winds or currents turn out differently than expected.
+
+Recent research like [CoDiT](https://doi.org/10.1088/3049-4753/ae9bc5) uses diffusion to generate plausible whole tracks from conditions including currents and wind. In simple terms, diffusion starts with random noise and gradually refines it step by step into realistic possible paths.
+
+A [2026 study](https://www.mdpi.com/2077-1312/14/24/2398) of 1352 drifters in the North Atlantic and Northwest Pacific used past tracks to learn corrections to fading speed and adjusted search regions using recent errors. In retrospective 2022 tests, its 24-hour regions were 47 to 61 percent smaller than a simple fading-speed forecast with near 90 percent coverage overall, with no direct comparison to our scores.
+
+Next, I want to score our own forecasts on coverage and search area. What would a 90 percent region actually look like for our buoys, meaning a drawn zone that catches the real buoy nine times out of ten, and how small could we draw it?
+
+## Appendix
+
+[[downloads]]
+
+To check the 2021 replay, open replay-2021.csv and filter spotterId to SPOT-1249 or sum points by method. The 13 missing day 10 observations have blank km and zero points. We only have Chris Wasson's total of 498.
+
+In monthly-checkpoints.csv, match rows by date, buoy, and day. Filter moving and scored to true for distance comparisons. You cannot average the monthly skill scores directly because overall skill compares average weighted losses.
+
+In the SPOT-1249 simulation files, hour counts hours after cutoff and shown flags the plotted paths. All 36 Astra probes and all 2,000 Opus tracks are available.
+
+[[paths]]: For SPOT-1249, the black line follows the buoy and colored pins mark the submitted forecasts. Rerunning the frozen code, we reconstructed all 36 of Astra’s directional probes (12 per model) and show every 25th of Opus’s 2,000 simulated paths. Wider spread does not mean less confidence here, since Opus simulates varied ocean trajectories while Astra tests fewer directions.
+[[guess]]: Guess day 10 | Drop a pin where you think the buoy ends up on day 10 and compare your guess to Opus.
+[[scoring]]: How DARPA points work | Step through 3 buoys to see how the 32 km cutoff eliminates later days and how close hits pay off.
+[[cutoff]]: The 2021 replay scores | Compare total points across all 88 eligible buoys or switch to the 75 buoys with complete 10-day tracks.
+[[comparison]]: Two years of monthly starts | Switch between the redesigned skill score and old DARPA points, with or without nearly stationary buoys included.
+[[distance]]: Median error by forecast day | Switch across forecast days to see how straight-line extrapolation degrades while both agents stay closer to moving buoys.
+
+[^1]: Opus later edited its working folder to halve its simulation count from 1,000 per model to 500, and only the pre-locked original submission counted.
+[^2]: The [DARPA file](https://www.darpa.mil/research/research-spotlights/ocean-of-things) ends 38 seconds early, so we recovered 75 day 10 positions from the [archive](https://doi.org/10.5281/zenodo.24084520) by J. Rabault, K.-F. Dagestad, and G. Hope under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[^3]: Error in km is divided by 30, 55, 75, 90, and 105 km across days 2 through 10, capped at 3, weighted by 10, 15, 20, 25, and 30 percent, renormalized for missing checks, and averaged within each start date before averaging across dates.

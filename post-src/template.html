@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="canonical" href="{{origin}}/">
+<meta name="description" content="{{subtitle}}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{subtitle}}">
+<meta property="og:url" content="{{origin}}/">
+<meta property="og:image" content="{{origin}}/assets/img/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pixel-art Atlantic Ocean dotted with yellow drifting buoys.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preload" href="assets/fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v={{version}}">
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<header class="hero">
+<h1>{{title}}</h1>
+<p class="lede">{{subtitle}}</p>
+<p class="byline"><a href="https://x.com/rohanth">Rohanth Marem</a><span aria-hidden="true">·</span><a class="update" href="#the-2021-replay">{{jump}}</a></p>
+<div class="sea" id="sea" role="img" aria-label="An animated pixel-art map of the North Atlantic. Eighty-eight yellow buoys drift along the real paths they took between November 2 and December 2, 2021.">
+<canvas class="sea-ground"></canvas>
+<canvas class="sea-life"></canvas>
+<div class="sea-card" hidden></div>
+</div>
+<div class="sea-bar">
+<button type="button" class="sea-play" aria-label="Pause the buoys"></button>
+<div class="sea-track">
+<input type="range" min="0" max="240" value="0" step="1" aria-label="Day of the contest">
+<div class="sea-spans" aria-hidden="true"><span>20 days everyone could see</span><span>10 days to predict</span></div>
+</div>
+<output class="sea-date"></output>
+</div>
+<p class="sea-note">Hover over or tap any buoy to see how far it drifted and how Opus scored.</p>
+</header>
+<div class="page">
+<nav class="toc" aria-label="Contents"><ul>{{toc}}</ul></nav>
+<main id="story">
+{{body}}
+</main>
+</div>
+<div class="tip" role="status" hidden></div>
+<script src="assets/data.js?v={{version}}"></script>
+<script src="assets/sea.js?v={{version}}"></script>
+<script src="assets/trials.js?v={{version}}"></script>
+<script src="assets/figures.js?v={{version}}"></script>
+<script src="assets/page.js?v={{version}}"></script>
+</body>
+</html>

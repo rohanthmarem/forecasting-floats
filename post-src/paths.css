@@ -1,0 +1,27 @@
+#drift-view { font-size:14px; line-height:1.45; font-variant-numeric:tabular-nums }
+#drift-view .switches { align-items:center; margin-bottom:12px }
+#drift-view .switches button { padding:6px 11px }
+#drift-view .path-toggle { margin-left:auto; display:flex; gap:5px; align-items:center }
+#drift-view input { accent-color:var(--blue); width:16px; height:16px }
+.drift-maps { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+.drift-maps section { min-width:0 }
+.drift-head { display:flex; align-items:baseline; justify-content:space-between; gap:4px; flex-wrap:wrap; margin:6px 0 }
+.drift-head strong { font-weight:650; font-size:18px }
+.drift-head span { color:var(--body) }
+#drift-view svg { overflow:hidden; background:#f6f9fb; border-radius:6px }
+.drift-key { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:10px; color:var(--quiet); font-size:13px }
+.drift-key span { display:flex; align-items:center; gap:6px }
+.drift-key i { height:0; width:17px; border-top:2px solid var(--ink) }
+.drift-key .forecast { border-top:2px dashed #607282 }
+.drift-key .error { border-top:2px dotted #67707c }
+@media(max-width:595px) {
+.drift-maps { grid-template-columns:1fr; gap:8px }
+#drift-view .path-toggle { margin-left:0 }
+#drift-view .switches button { padding:5px 8px }
+}
+.data-files { margin:0 0 24px; border-top:1px solid var(--line) }
+.data-files a { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px 12px; padding:12px 0; color:var(--blue); border-bottom:1px solid var(--line); font-size:16px; text-decoration:none }
+.data-files a:hover span,.data-files a:focus span { text-decoration:underline; text-underline-offset:3px }
+.data-files small { color:var(--quiet); font-size:13px; font-variant-numeric:tabular-nums }
+.data-files a[aria-busy=true] { opacity:.6; cursor:progress }
+#download-status:empty { display:none }
