@@ -1,0 +1,45 @@
+{
+  "study": "Out-of-time North Atlantic forecast",
+  "source": "https://osmc.noaa.gov/erddap/tabledap/OSMCV4_DUO_SURFACE_TRAJECTORY.csv",
+  "platform_type": "DRIFTING BUOYS",
+  "cutoff_utc": "17:00:00",
+  "primary_date": "2023-11-22",
+  "dates": ["2023-10-22","2023-11-22","2023-12-23","2024-01-23","2024-02-23","2024-03-25","2024-04-25","2024-05-26","2024-06-26","2024-07-27"],
+  "model_manifest_sha256": "f34b1c412a98de5a4f443936d62efb2aaf3c458baec64ef38834b4ae2ede77a6",
+  "primary": "noon",
+  "controls": ["gps","velocity","persistence"],
+  "reference_points": 498,
+  "selection": {
+    "time": "[cutoff minus 20 days, cutoff)",
+    "query_box_lonlat": [-86,2,14,59],
+    "latest_box_lonlat": [-80,-5,20,52],
+    "minimum_days_span": 18,
+    "minimum_reports_last_each_of_four_days": 12,
+    "minimum_reports_total": 240,
+    "max_last_report_age_hours": 6,
+    "minimum_max_distance_from_last_km": 1,
+    "duplicate_position_at_same_id_and_time": "median latitude and median longitude",
+    "ordering": "ascending sha256 of 2021-FFT|YYYY-MM-DD|platform_code",
+    "limit": 90,
+    "undersized": "use all eligible drifters and state denominator",
+    "unavailable": "report missing runs explicitly without replacement"
+  },
+  "forcing": {
+    "gfs": "12 UTC",
+    "gefs": "06 UTC",
+    "waves": "12 UTC",
+    "sea": "HYCOM GOFS 3.1 12 UTC t021, prior three days",
+    "latest_allowed_publication": "cutoff",
+    "missing_inputs": "Only products already published by cutoff. If a necessary grid is unavailable, use a preceding operational forecast for that valid time where possible and flag the substitution. No future observations."
+  },
+  "grading": {
+    "leads_days": [2,4,6,8,10],
+    "coordinates_decimals": 5,
+    "earth_radius_km": 6371.0088,
+    "raw": "Original DARPA Table 3. Exact fix at scoring instant when available, otherwise linear interpolation with maximum 6 h between reports. Stop at first missing fix. Earlier points retained. No extrapolation. Error above 32 km permanently stops awards.",
+    "sensitivity": "Also report strict before/after interpolation ignoring exact-time reports, and the number of complete tracks.",
+    "paired": "Identical buoys and times per model. Report every start and the unweighted mean, median and range of totals. Report coverage, displacement errors, historical threshold exceedances and comparisons with GPS, 3-day velocity and position persistence.",
+    "scale": "Raw scores primary. 88-float equivalent as a secondary descriptive statistic only."
+  },
+  "blinding": "No test observations at or beyond each cutoff in the model. All periods disjoint. Commit all predictions and the scoring source with SHA-256 in the conversation before requesting any withheld reports. No tuning, substitutions or ID changes after revelation."
+}

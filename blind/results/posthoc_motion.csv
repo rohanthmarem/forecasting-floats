@@ -1,0 +1,10 @@
+group,exploratory_subset,n,noon,gps,velocity,persistence
+all,all,744,3587,2581,2939,2450
+all,p90_last_3d_above_400m,736,3267,2451,1594,1105
+all,p90_last_3d_at_most_400m,8,320,130,1345,1345
+primary,all,90,368,446,372,264
+primary,p90_last_3d_above_400m,89,353,407,182,74
+primary,p90_last_3d_at_most_400m,1,15,39,190,190
+first_appearance,all,190,1093,1027,1170,960
+first_appearance,p90_last_3d_above_400m,186,896,961,410,200
+first_appearance,p90_last_3d_at_most_400m,4,197,66,760,760

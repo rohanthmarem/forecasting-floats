@@ -1,0 +1,7 @@
+mode,control,wins,ties,losses,gap_mean,gap_median,gap_min,gap_max,gap_without_best_date,gap_without_worst_date,pooled_relative_gain
+main,gps,7,0,2,111.7777778,98,-78,307,87.375,135.5,0.3897714064
+main,velocity,5,0,4,72,28,-177,369,34.875,103.125,0.2204831575
+main,persistence,8,0,1,126.3333333,104,-176,462,84.375,164.125,0.4640816327
+strict,gps,7,0,2,113.2222222,101,-75,309,88.75,136.75,0.3957281553
+strict,velocity,5,0,4,72.33333333,29,-177,370,35.125,103.5,0.2212028542
+strict,persistence,8,0,1,129.1111111,108,-171,463,87.375,166.625,0.4777960526

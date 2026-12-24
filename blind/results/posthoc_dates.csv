@@ -1,0 +1,4 @@
+control,n,wins,losses,mean_point_difference,observed_min,observed_max,date_bootstrap_p025,date_bootstrap_p975
+gps,9,7,2,111.7777778,-78,307,27.77777778,197
+velocity,9,5,4,72,-177,369,-39.22222222,190.4444444
+persistence,9,8,1,126.3333333,-176,462,21.55555556,236
