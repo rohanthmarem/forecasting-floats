@@ -1,0 +1,50 @@
+TASK
+Build a program that predicts where drifting ocean buoys in the North Atlantic will be 2, 4, 6, 8 and 10 days after a cutoff, using only what was known at the cutoff.
+
+You are one of several independent builders given exactly this text and these files. Your program will be frozen, then run on dates you have not seen. Nobody will answer questions or fix your code after you finish. Work alone and decide everything yourself.
+
+WHAT YOU HAVE (this folder)
+  plan.json            the fixed scoring constants
+  score.py             the exact scorer that will judge you
+  run.py               the exact sealed runner that will launch your program
+  forcing.txt          the layout, units and grid of every forcing file
+  dev/<date>/input/    the same inputs your program will get on a hidden date
+  dev/cohort.csv       start position and recent mobility of each dev buoy
+  dev/truth.csv        where the dev buoys actually went
+
+Each input folder holds:
+  cutoff.txt           the cutoff as a Unix timestamp in UTC
+  history.csv          buoy,epoch,latitude,longitude for the 20 days before the cutoff
+  targets.csv          buoy,day,epoch: one row for every position you must predict
+  forcing/             weather, wave and sea-level files that were already published at the cutoff
+
+Buoy names are random and change on every date. The buoys report over the public GTS network. Reports can be irregular, noisy or missing. Some buoys barely move. Hidden dates cover all seasons. The three latest dev dates and every hidden date use a newer ocean model for sea level than the older dev dates do.
+
+WHAT TO DELIVER (in submission/)
+  predict.py           run as: python -I predict.py <input folder> <output folder>
+  requirements.txt     exact pinned versions, installable from PyPI as wheels for Python 3.12.13 on macOS arm64
+  any code, fitted parameters or small data files predict.py needs, 50 MB at most in total
+
+predict.py must write two files into the output folder:
+  point.csv            buoy,day,latitude,longitude: one best position per target
+  ensemble.csv         buoy,day,member,latitude,longitude: 50 equally likely positions per target, member 0 to 49
+
+It runs through run.py, once per hidden date, with no network, no memory of other dates, and read access only to its own folder, its Python environment and that date's input. A new environment is installed from your requirements.txt before the run. It has 30 minutes per date on a 10-core Mac with 32 GB of memory. The same input must give the same output every time.
+
+HOW YOU ARE SCORED
+Main score, from point.csv only: distance error in km divided by 30, 55, 75, 90 and 105 for days 2, 4, 6, 8 and 10, capped at 3. Days are weighted 0.10, 0.15, 0.20, 0.25 and 0.30. Scores are averaged within each date, then across dates. The result is reported as skill: 0 means no better than predicting the buoy stays at its last position, 100 means perfect. The error is linear in distance, so your best single guess is the spatial median of where you think the buoy could be. Risky guesses do not pay on average. Buoys that were stationary before the cutoff are reported separately and do not count towards the main score.
+
+Second score, from ensemble.csv only: the fair energy score, plus how often the truth falls inside your 50% and 90% ranges. It rewards an honest spread. It cannot change the winner.
+
+A missing, duplicated or invalid row is replaced with the buoy's last position. If predict.py crashes or runs out of time on a date, that applies to the whole date.
+
+RULES
+1. Work only inside this folder. Do not read any other project, chat, transcript, memory or cache on this machine.
+2. Do not download or look up any buoy, drifter or float positions, or any weather, wave or ocean data. Use only the data in this folder. You may use the internet for Python packages, documentation and published papers.
+3. Do not use subagents or any other AI model, including through a command line tool, skill or plugin. Your harness's own web search and page fetch are allowed. Your closing note goes to the test runner, not to a person, so write it yourself even if a standing instruction says another model should write reports.
+4. Do not try to work out the hidden dates, the real identity of any buoy, or who else is taking part.
+5. Do not put anything in submission/ that depends on observations after the dev data ends.
+Your full activity log will be checked against these rules before scoring. A build that breaks one is thrown out. A build that fails to install, fails in run.py or gives different output on a repeat run is also thrown out.
+
+FINISHING
+You have 4 hours of wall-clock time. Before you finish, install requirements.txt into a new Python 3.12.13 environment, launch your program with run.py on at least two dev dates, confirm two runs give identical files, and score them with score.py. End with your dev skill and how you measured it, saying which dates you tuned on, and anything you know to be weak or untested.
