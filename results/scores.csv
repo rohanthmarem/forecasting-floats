@@ -1,0 +1,5 @@
+model,days_2_to_8,day10_linked,verified_total,complete_75_only,without_top_two,missing_eligible,upper_bound,estimate_linear,estimate_hold,all_88_extrapolated
+noon,520,100,620,504,502,6,1220,650,650,650
+evening,505,245,750,674,592,6,1350,770,770,770
+gps,181,0,181,171,105,0,181,181,181,186
+velocity,44,0,44,36,33,0,44,44,44,44

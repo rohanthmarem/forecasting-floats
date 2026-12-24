@@ -1,0 +1,4 @@
+-r requirements.txt
+requests==2.34.2
+eccodes==2.50.1
+scikit-learn==1.10.0
