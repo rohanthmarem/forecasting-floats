@@ -3,7 +3,7 @@
 Can frontier coding agents win a historical DARPA ocean-drift challenge without data leakage, transfer those builds across two years of newer Atlantic drifters, and draw calibrated 90 percent search zones?
 
 - **Interactive article:** [https://forecasting-floats.pages.dev/](https://forecasting-floats.pages.dev/)
-- **Releases & large datasets:** [Releases](https://github.com/rohanthmarem/forecasting-floats/releases) (archived weather/ocean forcing grids in `v1.0.0`, full search-zone datasets and offline article bundle in `v1.1.0`)
+- **Releases & large datasets:** [Releases](https://github.com/rohanthmarem/forecasting-floats/releases) (archived weather/ocean forcing grids in `v1.0.0`, full search-zone datasets and standalone offline article in `v1.1.1`)
 
 ## Summary of results
 
@@ -56,12 +56,12 @@ Independent recomputation agreed on **99.96%** of June-2021 verdicts and **99.98
 ## Repository layout
 
 - `clean2021/` — Isolated 2021 DARPA replay harness, frozen June-2021 Astra and Opus submissions (`clean2021/frozen/`), SHA256 lock manifests, and `check_replay.py`.
-- `headtohead/` — In-domain OSMC benchmark (`Astra-1` and `Opus-1`), and its graded checkpoints and metrics (`headtohead/record/result/`). The sealed 50-member ensembles are in `headtohead-ensembles.tar.gz` under release `v1.1.0`.
+- `headtohead/` — In-domain OSMC benchmark (`Astra-1` and `Opus-1`), and its graded checkpoints and metrics (`headtohead/record/result/`). The sealed 50-member ensembles are in `headtohead-ensembles.tar.gz` under release `v1.1.1`.
 - `bench/` — Continuous moving-buoy skill scoring code (`bench/score.py`, `bench/test_score.py`).
 - `blind/` — An earlier blind test on ten monthly starts from October 2023 to July 2024, with its manifests, locked forecasts, and verification tests (`blind/test_blind.py`, `blind/test_blind_results.py`).
 - `regions/` — 90% search-zone methodology, calibration, grading, independent verification, and both locked plans:
   - `regions/methods.py`, `regions/choose.py`, `regions/grade.py`, `regions/contest.py`, `regions/verify.py` (June-2021 OOD suite)
-  - `regions/indomain.py` (in-domain `headtohead` suite)
+  - `regions/indomain.py` (in-domain `headtohead` suite) and `regions/qc_sensitivity.py` (Footnote 3 raw OSMC QC & ratio-bootstrap sensitivity check)
   - `regions/plan.json`, `regions/summary.json`, `regions/indomain-plan.json`, `regions/indomain-summary.json`
 - `post-src/` & `post/` — Interactive article source (`post-src/post.txt`), static site build pipeline (`post-src/build.py`, `post-src/zones.py`, `post-src/appendix.py`, `post-src/parts.py`, `post-src/offline.py`), built Cloudflare Pages site (`post/`), and standalone offline copy (`Forecasting-Floats-Post.html`).
 - `licenses/` — Font licenses (Hanken Grotesk, IBM Plex Sans/Mono under SIL OFL 1.1).
@@ -89,10 +89,13 @@ python3 -m venv .venv
 # Optional (requires blind raw inputs from release v1.0.0):
 # .venv/bin/pytest -q blind/test_blind.py blind/test_blind_results.py
 
-# 3. Verify the in-domain headtohead search zones (after unpacking headtohead-ensembles.tar.gz from release v1.1.0)
+# 3. Verify Footnote 3 raw OSMC QC & ratio-bootstrap sensitivity checks
+.venv/bin/python -B regions/qc_sensitivity.py
+
+# 4. Verify the in-domain headtohead search zones (after unpacking headtohead-ensembles.tar.gz from release v1.1.1)
 .venv/bin/python -B regions/indomain.py all
 
-# 4. Rebuild the interactive article, data exports, and standalone HTML
+# 5. Rebuild the interactive article, data exports, and standalone HTML
 .venv/bin/python -B post-src/zones.py
 .venv/bin/python -B post-src/appendix.py
 .venv/bin/python -B post-src/parts.py
@@ -100,7 +103,7 @@ python3 -m venv .venv
 .venv/bin/python -B post-src/offline.py
 ```
 
-Raw archived weather/ocean forcing grids (~2.8 GB across 31 start dates) are hosted as release assets under [`v1.0.0`](https://github.com/rohanthmarem/forecasting-floats/releases/tag/v1.0.0) rather than checked into Git. The sealed 50-member `headtohead` ensembles (`headtohead-ensembles.tar.gz`), full search-zone CSVs, and standalone offline article are hosted under [`v1.1.0`](https://github.com/rohanthmarem/forecasting-floats/releases/tag/v1.1.0). Raw 173 MB Opus simulation clouds (`regions/clouds/*.npz`) are also excluded from Git and can be regenerated deterministically with `regions/clouds.py` after unpacking the `v1.0.0` forcing archives.
+Raw archived weather/ocean forcing grids (~2.8 GB across 31 start dates) are hosted as release assets under [`v1.0.0`](https://github.com/rohanthmarem/forecasting-floats/releases/tag/v1.0.0) rather than checked into Git. The sealed 50-member `headtohead` ensembles (`headtohead-ensembles.tar.gz`), full search-zone CSVs, and standalone offline article are hosted under [`v1.1.1`](https://github.com/rohanthmarem/forecasting-floats/releases/tag/v1.1.1). Raw 173 MB Opus simulation clouds (`regions/clouds/*.npz`) are also excluded from Git and can be regenerated deterministically with `regions/clouds.py` after unpacking the `v1.0.0` forcing archives.
 
 ## Data provenance & license
 
