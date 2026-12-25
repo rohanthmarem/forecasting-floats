@@ -7,7 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent / "post"
-FIGURES = dict.fromkeys(["guess", "scoring", "cutoff", "comparison", "distance"])
+FIGURES = dict.fromkeys(["guess", "scoring", "cutoff", "comparison", "distance", "zones", "area"])
 
 
 def slug(text):
@@ -76,9 +76,9 @@ def build(origin):
             items = json.loads((HERE / "downloads.json").read_text())
             parts = json.loads((HERE / "parts.json").read_text())
             body.append('<div class="data-files">')
-            for name, title, size in items:
+            for name, description, size in items:
                 target = "#appendix" if name in parts else f"data/{name}"
-                body.append(f'<a href="{target}" data-archive="{name}" download="{name}"><span>{title}</span><small>{size}</small></a>')
+                body.append(f'<a href="{target}" data-archive="{name}" download="{name}"><span>{description}</span><small>{size}</small></a>')
             body.append('</div><p id="download-status" role="status"></p>')
         elif block == "[[paths]]":
             body.append('<figure class="fig" id="fig-paths"><h3>Two ways to simulate the drift of SPOT-1249</h3><div id="drift-view"></div><figcaption>' + inline(captions["paths"]) + '</figcaption></figure>')
@@ -100,7 +100,7 @@ def build(origin):
     if sorted(re.findall(r'\[\^(\d+)\]', "\n".join(blocks))) != sorted(notes):
         raise ValueError("Each note needs one reference")
     version = hashlib.sha256(
-        b"".join((SITE / "assets" / name).read_bytes() for name in ["style.css", "data.js", "sea.js", "trials.js", "figures.js", "page.js"])
+        b"".join((SITE / "assets" / name).read_bytes() for name in ["style.css", "data.js", "sea.js", "trials.js", "zone-data.js", "zones.js", "figures.js", "page.js"])
     ).hexdigest()[:8]
     page = (HERE / "template.html").read_text()
     values = dict(title=html.escape(curl(title)), subtitle=html.escape(curl(subtitle)), origin=html.escape(origin.rstrip("/")),

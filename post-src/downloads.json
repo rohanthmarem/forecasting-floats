@@ -4,6 +4,7 @@
 ["replay-2021.csv","2021 replay and dry run","CSV · 2,200 rows"],
 ["monthly-scores.csv","Monthly scores by method","CSV · 96 rows"],
 ["monthly-checkpoints.csv","Monthly forecasts and observations","CSV · 42,640 rows"],
+["zones.csv","90 percent zones on the 12 later starts","CSV · 48,024 rows"],
 ["simulations.zip","SPOT-1249 simulation paths","ZIP · 2,036 paths"],
 ["forcing-index.csv","Wind, wave and sea height sources","CSV · 6,665 files"]
 ]

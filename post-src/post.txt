@@ -112,7 +112,27 @@ Recent research like [CoDiT](https://doi.org/10.1088/3049-4753/ae9bc5) uses diff
 
 A [2026 study](https://www.mdpi.com/2077-1312/14/24/2398) of 1352 drifters in the North Atlantic and Northwest Pacific used past tracks to learn corrections to fading speed and adjusted search regions using recent errors. In retrospective 2022 tests, its 24-hour regions were 47 to 61 percent smaller than a simple fading-speed forecast with near 90 percent coverage overall, with no direct comparison to our scores.
 
-Next, I want to score our own forecasts on coverage and search area. What would a 90 percent region actually look like for our buoys, meaning a drawn zone that catches the real buoy nine times out of ten, and how small could we draw it?
+Next, I scored our own forecasts on coverage and search area. What would a 90 percent region actually look like for our buoys, meaning a drawn zone that catches the real buoy nine times out of ten, and how small could we draw it?
+
+## Drawing a search zone
+
+Opus already simulates 2,000 paths for every buoy, so I started by drawing a line around the densest 90 percent of its simulated buoys. On the 2021 contest buoys, that zone caught the real buoy 92.5 percent of the time. On the 12 newest monthly starts, though, it caught only 78.7 percent. Its simulated buoys were bunched too tightly, which made its own zone overconfident.
+
+To fix that, I sized the zone from the agents' real past misses instead. I split the same 24 monthly starts in half, using the first 12 from December 2024 to November 2025 to compare 76 ways of drawing a zone and learn how big each one had to be. Then I locked the winning recipe and scored it once on the 12 later starts from late December 2025 to November 2026, which gave me 5,336 checks of real buoys.
+
+The winning recipe puts the center halfway between the Opus pin and the Astra pin, draws an ellipse, and stretches it in the direction Opus's simulated buoys spread out. On the 12 later starts, that zone caught the real buoy 90.3 percent of the time, with a 95 percent range of 88.8 to 91.9 percent.[^4]
+
+[[zones]]
+
+On day 2, the blended zone averages about 4,100 km², roughly the size of Rhode Island. By day 10, it grows to an average of about 87,000 km², slightly bigger than Lake Superior.
+
+To see how that compares on day 10, I gave each single method a plain circle sized the same way on the same first 12 starts. Astra averaged 99,000 km², Opus averaged 103,000 km², staying put averaged 172,000 km², and a straight line averaged 302,000 km², about the size of Italy. That leaves the blended zone at about half the staying put area and less than a third of the straight line area. Chris Wasson, who won the 2021 contest, cannot be compared here because we only have his total score and none of his predictions.
+
+[[area]]
+
+The blended zone did have one weak spot: buoys that had been moving fast in the 72 hours before the forecast. It caught 94.3 percent of slow buoys, but only 84.8 percent of fast ones. A second version, locked at the same time, sizes the zone separately for slow, medium, and fast buoys, catching 89.3 to 91.6 percent in every speed group for about 5 percent more ocean on day 10, or about 92,000 km². If I were sending someone out to look, I would hand them this version, since the overall average hides that the fast ones get missed more.
+
+A few limits still apply. This is only the smallest zone among the ones I tried, with no proof that nothing smaller exists, and each zone covers one forecast day at a time rather than promising to hold the buoy for the whole 10 days. To my eye, day 10 is still an area bigger than a Great Lake, so a searcher would want a fresh GPS fix or an earlier start.
 
 ## Appendix
 
@@ -124,13 +144,18 @@ In monthly-checkpoints.csv, match rows by date, buoy, and day. Filter moving and
 
 In the SPOT-1249 simulation files, hour counts hours after cutoff and shown flags the plotted paths. All 36 Astra probes and all 2,000 Opus tracks are available.
 
+In `zones.csv`, each row is one 90 percent zone for one buoy on one forecast day in the 12 later starts, with `km2` for its area and `inside` for whether it caught the buoy. Average `inside` by method to get the catch rate, or average `km2` by method and day to get the search area.
+
 [[paths]]: For SPOT-1249, the black line follows the buoy and colored pins mark the submitted forecasts. Rerunning the frozen code, we reconstructed all 36 of Astra’s directional probes (12 per model) and show every 25th of Opus’s 2,000 simulated paths. Wider spread does not mean less confidence here, since Opus simulates varied ocean trajectories while Astra tests fewer directions.
 [[guess]]: Guess day 10 | Drop a pin where you think the buoy ends up on day 10 and compare your guess to Opus.
 [[scoring]]: How DARPA points work | Step through 3 buoys to see how the 32 km cutoff eliminates later days and how close hits pay off.
 [[cutoff]]: The 2021 replay scores | Compare total points across all 88 eligible buoys or switch to the 75 buoys with complete 10-day tracks.
 [[comparison]]: Two years of monthly starts | Switch between the redesigned skill score and old DARPA points, with or without nearly stationary buoys included.
 [[distance]]: Median error by forecast day | Switch across forecast days to see how straight-line extrapolation degrades while both agents stay closer to moving buoys.
+[[zones]]: Search zones for three buoys, days 2 to 10 | The shaded shape is the 90 percent zone, the small dots are where Opus's simulated buoys ended up, and the black dot is the real buoy. SPOT-1249 is from 2021, so its zone is sized only on the June 2021 practice starts. The typical miss shows a zone that lost its buoy on days 2, 8, and 10.
+[[area]]: Average search area by forecast day | Switch days to compare average zone size on the 12 later starts. The percentage beside each bar is how often that method caught the real buoy.
 
 [^1]: Opus later edited its working folder to halve its simulation count from 1,000 per model to 500, and only the pre-locked original submission counted.
 [^2]: The [DARPA file](https://www.darpa.mil/research/research-spotlights/ocean-of-things) ends 38 seconds early, so we recovered 75 day 10 positions from the [archive](https://doi.org/10.5281/zenodo.24084520) by J. Rabault, K.-F. Dagestad, and G. Hope under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 [^3]: Error in km is divided by 30, 55, 75, 90, and 105 km across days 2 through 10, capped at 3, weighted by 10, 15, 20, 25, and 30 percent, renormalized for missing checks, and averaged within each start date before averaging across dates.
+[^4]: The 95 percent range comes from resampling whole start dates, and separate code that rebuilt the zones agreed on 99.96 percent of the checks. Swapping the halves so the later starts set the size and the earlier ones test it gave 90.0 percent. I had already seen both agents' scores on all 24 starts before drawing any zones, so only the zone recipe was held back from the later starts. Letting the two simple guesses use their own best shape too brings them down to 170,000 km² for staying put and 257,000 km² for a straight line on day 10.

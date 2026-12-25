@@ -240,7 +240,8 @@
     host.replaceChildren(svg, el("div", { class: "controls" }, ...buttons, el("p", { class: "guess-say", "aria-live": "polite" }, chosen.end)));
   }
 
-  const FIGURES = { guess, scoring, ...window.trialFigures({ el, leads, scores }) };
+  const { zones, area } = window.zoneFigures({ el, leads });
+  const FIGURES = { guess, scoring, zones, area, ...window.trialFigures({ el, leads, scores }) };
   const panels = [...document.querySelectorAll("[data-fig]")].map((figure) => {
     const host = figure.querySelector(".fig-body");
     return { host, draw: FIGURES[figure.dataset.fig], width: host.clientWidth };

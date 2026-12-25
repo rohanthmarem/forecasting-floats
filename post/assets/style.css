@@ -283,3 +283,16 @@ tbody { color: var(--ink); }
   #fig-distance .btn { font-size: 12px; }
   .bar-list { --name: 81px; }
 }
+
+#fig-zones .switches { margin-bottom: 8px; }
+.zone-verdict { margin: 12px 0 8px; font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.zone-key { margin: 12px 0 0; }
+#fig-area .bar-list { --value: 146px; }
+#fig-area .bar-value { white-space: nowrap; }
+#fig-area .bar-value small { display: inline-block; width: 48px; font-size: 13px; font-weight: 450; color: var(--quiet); }
+#fig-area .btn { flex: 1; padding-inline: 4px; white-space: nowrap; }
+@media (max-width: 570px) {
+  #fig-area .bar-list { --value: 122px; }
+  #fig-area .bar-value small { width: 42px; font-size: 12px; }
+  #fig-zones .switches .btn { padding-inline: 4px; white-space: nowrap; }
+}
