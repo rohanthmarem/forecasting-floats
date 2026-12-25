@@ -47,7 +47,7 @@ Year 1 (`12` starts, Dec 2024 – Nov 2025, `5,043` checks) selects and calibrat
 | In-domain OSMC | Raw 100-path ellipse (uncalibrated) | 89.1% (`87.0–90.9%`) | 3,100 km² | 83,200 km² | 90.2% | N/A |
 | In-domain OSMC | `Astra-1` ellipse / `Opus-1` ellipse | 89.4% / 89.7% | 2,800 / 3,600 km² | 73,000 / 73,900 km² | 89.3% / 90.1% | 76,400 / 72,800 km² |
 | Out-of-domain June-2021 | Blended ellipse (`pair_best`) | 90.3% (`88.3–92.6%`) | 4,100 km² | 87,000 km² | 89.8% | 87,800 km² |
-| Out-of-domain June-2021 | Blended by speed (`pair_even`) | 90.7% (`88.5–93.1%`) | 4,500 km² | 91,600 km² | 90.3% | 89,300 km² |
+| Out-of-domain June-2021 | Blended by speed (`pair_even`) | 90.7% (`88.5–93.1%`) | 4,500 km² | 91,600 km² | 90.2% | 89,300 km² |
 | Out-of-domain June-2021 | Uncalibrated Opus 2,000-path KDE | 78.7% (`75.1–82.4%`) | 3,800 km² | 65,000 km² | 77.6% | N/A |
 | Baselines | Staying put circle / Straight line circle | 88.7% / 87.7% | 14,700 / 11,700 km² | 172,500 / 302,400 km² | 89.3% / 88.0% | 180,000 / 371,000 km² |
 
