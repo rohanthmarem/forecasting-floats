@@ -28,3 +28,5 @@ __pycache__/
 !/headtohead/record/result/
 !/headtohead/record/draw.json
 /headtohead/audit.py
+/regions/clouds/
+/regions/zones.html

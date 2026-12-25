@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What a 90 percent zone looks like</title>
+<style>
+body { margin: 0; font: 14px/1.45 var(--font-sans, system-ui, sans-serif); color: var(--foreground); }
+h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+p { margin: 0 0 12px; color: var(--muted-foreground); font-size: 13px; }
+section { margin-bottom: 32px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
+.set { display: flex; gap: 4px; }
+button { font: inherit; font-size: 13px; padding: 5px 11px; color: var(--foreground); background: transparent; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+button:focus-visible { outline: 2px solid var(--ring, var(--chart-1)); outline-offset: 2px; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { font: 12px var(--font-sans, system-ui, sans-serif); fill: var(--foreground); }
+svg text.quiet { fill: var(--muted-foreground); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12px; color: var(--muted-foreground); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key svg { width: 14px; height: 14px; flex: none; }
+.verdict { min-height: 21px; margin-bottom: 8px; color: var(--foreground); }
+.bars { display: grid; grid-template-columns: minmax(108px, 150px) 1fr 58px; gap: 10px 12px; align-items: center; font-size: 13px; }
+.bars .track { display: flex; align-items: center; gap: 8px; }
+.bars .bar { height: 16px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.bars .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bars .right { text-align: right; }
+.bars .head { color: var(--muted-foreground); font-size: 12px; }
+</style>
+</head>
+<body>
+<section>
+  <h2>The zone on the map</h2>
+  <p>Blue is where we would tell someone to look. Dots are places Opus's simulated buoys ended up.</p>
+  <div class="controls"><div class="set" id="buoys" role="group" aria-label="Buoy"></div><div class="set" id="days" role="group" aria-label="Forecast day"></div></div>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <div id="map"></div>
+  <div class="key">
+    <span><svg viewBox="0 0 14 14"><path d="M1 11 L6 4 L13 7" fill="none" stroke="var(--muted-foreground)" stroke-width="2"/></svg>Last 5 days of GPS</span>
+    <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="var(--chart-1)" fill-opacity=".25" stroke="var(--chart-1)" stroke-width="2"/></svg>90 percent zone</span>
+    <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="2" fill="var(--chart-2)"/></svg>Simulated buoys</span>
+    <span><svg viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" stroke="var(--chart-1)" stroke-width="2"/></svg>Our pin</span>
+    <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="var(--foreground)"/></svg>Real buoy</span>
+  </div>
+</section>
+<section>
+  <h2 id="area-title"></h2>
+  <p>Average zone size on the 12 later start dates, with each zone sized on the 12 earlier ones. The right column is how often it caught the real buoy.</p>
+  <div class="bars" id="bars"></div>
+</section>
+<section>
+  <h2>Did a 90 percent zone catch 90 percent?</h2>
+  <p>All five forecast days together. Lines show the 95 percent range across start dates.</p>
+  <div id="coverage"></div>
+</section>
+<script>
+const data = __DATA__;
+const state = { buoy: 0, day: 10 };
+const $ = id => document.getElementById(id);
+const whole = n => Math.round(n).toLocaleString("en-US");
+const tidy = n => whole(n >= 10000 ? Math.round(n / 1000) * 1000 : Math.round(n / 100) * 100);
+const share = n => (100 * n).toFixed(1) + "%";
+
+function buttons(host, items, key) {
+  host.replaceChildren(...items.map(([value, label]) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.setAttribute("aria-pressed", state[key] === value);
+    b.onclick = () => { state[key] = value; draw(); };
+    return b;
+  }));
+}
+
+function drawMap() {
+  const buoy = data.examples[state.buoy], today = buoy.days.find(d => d.day === state.day);
+  const width = $("map").clientWidth || 712, height = Math.min(430, Math.max(300, width * .6));
+  const all = [...buoy.past, ...buoy.days.flatMap(d => [...d.zone, d.truth])];
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const scale = Math.min((width - 24) / (x1 - x0), (height - 40) / (y1 - y0));
+  const X = x => width / 2 + (x - (x0 + x1) / 2) * scale, Y = y => (height - 16) / 2 - (y - (y0 + y1) / 2) * scale;
+  const path = pts => "M" + pts.map(p => X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("L");
+  const step = [20, 50, 100, 200].find(s => s * scale > 60) || 200;
+  const route = [[0, 0], ...buoy.days.map(d => d.truth)];
+  const rings = buoy.days.filter(d => d.day !== state.day).map(d => `<path d="${path(d.zone)}Z" fill="none" stroke="var(--chart-1)" stroke-opacity=".35"/>`).join("");
+  const dots = today.cloud.map(p => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="1.5"/>`).join("");
+  const [px, py] = [X(today.pin[0]), Y(today.pin[1])], [tx, ty] = [X(today.truth[0]), Y(today.truth[1])];
+  const left = tx > width - 110;
+  $("map").innerHTML = `<svg viewBox="0 0 ${width} ${height}" height="${height}" role="img" aria-label="Map of the ${buoy.title} zone on day ${state.day}">
+    <defs><clipPath id="frame"><rect width="${width}" height="${height}"/></clipPath></defs>
+    <g clip-path="url(#frame)">${rings}<path d="${path(today.zone)}Z" fill="var(--chart-1)" fill-opacity=".18" stroke="var(--chart-1)" stroke-width="2"/>
+    <g fill="var(--chart-2)" fill-opacity=".6">${dots}</g></g>
+    <path d="${path(buoy.past)}" fill="none" stroke="var(--muted-foreground)" stroke-width="2"/>
+    <path d="${path(route)}" fill="none" stroke="var(--foreground)" stroke-dasharray="2 4"/>
+    <path d="M${px - 7} ${py}h14M${px} ${py - 7}v14" stroke="var(--background)" stroke-width="5"/><path d="M${px - 7} ${py}h14M${px} ${py - 7}v14" stroke="var(--chart-1)" stroke-width="2"/>
+    <circle cx="${tx}" cy="${ty}" r="6" fill="var(--foreground)" stroke="var(--background)" stroke-width="2"/>
+    <text x="${tx + (left ? -12 : 12)}" y="${ty + 4}" text-anchor="${left ? "end" : "start"}" stroke="var(--background)" stroke-width="4" paint-order="stroke">Real buoy</text>
+    <path d="M12 ${height - 8}h${step * scale}" stroke="var(--foreground)" stroke-width="2"/><text x="${20 + step * scale}" y="${height - 4}">${step} km</text></svg>`;
+  $("verdict").textContent = `${today.inside ? "Caught" : "Missed"} on day ${state.day}. This zone covers ${tidy(today.km2)} km². (${buoy.note})`;
+}
+
+const zones = [["pair_best", "Agents blended, stretched", "--chart-1"], ["opus_circle", "Opus circle", "--chart-2"], ["astra_circle", "Astra circle", "--chart-4"],
+  ["stay_put_circle", "Staying put circle", "--muted-foreground"], ["straight_line_circle", "Straight line circle", "--chart-3"]];
+
+function drawBars() {
+  const rows = zones.map(([key, name, color]) => ({ name, color, ...data.summary[key].days[state.day] }));
+  const most = Math.max(...rows.map(r => r.mean_km2));
+  $("area-title").textContent = `How much ocean on day ${state.day}?`;
+  $("bars").innerHTML = `<span class="head">Zone</span><span class="head">Average area, km²</span><span class="head right">Caught</span>` + rows.map(r =>
+    `<span>${r.name}</span><span class="track" title="${r.name}: ${whole(r.mean_km2)} km², caught ${share(r.coverage)}"><span class="bar" style="width:${72 * r.mean_km2 / most}%;background:var(${r.color})"></span><span class="num">${tidy(r.mean_km2)}</span></span><span class="num right">${share(r.coverage)}</span>`).join("");
+}
+
+function drawCoverage() {
+  const best = data.summary.pair_best, even = data.summary.pair_even, raw = data.summary.opus_uncorrected;
+  const rows = [["Opus's own zone, uncorrected", raw.coverage, raw.coverage_interval, "--chart-2"], ["Blended zone", best.coverage, best.coverage_interval, "--chart-1"],
+    ...["slow", "medium", "fast"].map(s => [`  ${s} buoys`, best.speeds[s].coverage, best.speeds[s].interval, "--chart-1"]),
+    ["Blended zone, sized by speed", even.coverage, even.coverage_interval, "--chart-1"],
+    ...["slow", "medium", "fast"].map(s => [`  ${s} buoys`, even.speeds[s].coverage, even.speeds[s].interval, "--chart-1"])];
+  const width = $("coverage").clientWidth || 712, edge = Math.min(210, width * .46), right = 52, line = 26, height = rows.length * line + 26;
+  const low = .7, high = 1, X = v => edge + (Math.max(low, v) - low) / (high - low) * (width - edge - right);
+  const ticks = [.7, .8, .9, 1].map(t => `<path d="M${X(t)} 0V${height - 22}" stroke="${t === .9 ? "var(--foreground)" : "var(--border)"}"/><text class="quiet" x="${X(t)}" y="${height - 6}" text-anchor="middle">${Math.round(t * 100)}%</text>`).join("");
+  $("coverage").innerHTML = `<svg viewBox="0 0 ${width} ${height}" height="${height}" role="img" aria-label="Actual catch rate of each 90 percent zone">${ticks}${rows.map(([name, value, range, color], i) => {
+    const y = i * line + 13, inner = name.startsWith("  ");
+    return `<g><title>${name.trim()}: ${share(value)}, range ${share(range[0])} to ${share(range[1])}</title><rect x="0" y="${y - 13}" width="${width}" height="${line}" fill="transparent"/>
+      <text class="${inner ? "quiet" : ""}" x="${inner ? 14 : 0}" y="${y + 4}">${name.trim()}</text>
+      <path d="M${X(range[0])} ${y}H${X(range[1])}" stroke="var(${color})" stroke-width="2"/><circle cx="${X(value)}" cy="${y}" r="${inner ? 4 : 5.5}" fill="var(${color})" stroke="var(--background)" stroke-width="2"/>
+      <text x="${width}" y="${y + 4}" text-anchor="end">${share(value)}</text></g>`;
+  }).join("")}</svg>`;
+}
+
+function draw() {
+  buttons($("buoys"), data.examples.map((e, i) => [i, e.title]), "buoy");
+  buttons($("days"), [2, 4, 6, 8, 10].map(d => [d, "Day " + d]), "day");
+  drawMap(); drawBars(); drawCoverage();
+}
+draw();
+addEventListener("resize", draw);
+</script>
+</body>
+</html>
