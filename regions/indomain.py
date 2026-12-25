@@ -63,7 +63,6 @@ def load_data(dates):
         table = table.assign(**{f"{pin}_lat": place[:, 0], f"{pin}_lon": place[:, 1], f"{pin}_east": offset[:, 0], f"{pin}_north": offset[:, 1]})
     table = table.sort_values(KEY).reset_index(drop=True)
 
-    # Load 50-member ensembles for opus-1 and astra-1 and compute Lambert equal-area covariances
     roots = {src: np.full((len(table), 2, 2), np.nan) for src in ("opus1", "astra1", "both")}
     means = {src: np.full((len(table), 2), np.nan) for src in ("opus1", "astra1", "both")}
     raw_in = {src: np.zeros(len(table), dtype=bool) for src in ("opus1", "astra1", "both")}
@@ -91,13 +90,11 @@ def load_data(dates):
                 roots[src][idx] = L
                 means[src][idx] = mu
                 truth_xy = to_km(row.truth_lat, row.truth_lon, lat0, lon0) - mu
-                # Uncalibrated 90% Gaussian/Mahalanobis ellipse with finite-sample predictive factor (1 + 1/N)
                 n_m = len(places_m)
                 pred_cov = cov * (1.0 + 1.0 / n_m)
                 d2 = float(truth_xy @ np.linalg.solve(pred_cov, truth_xy))
                 raw_in[src][idx] = d2 <= chi2_90
                 raw_km2[src][idx] = float(np.pi * chi2_90 * np.sqrt(np.linalg.det(pred_cov)))
-                # Uncalibrated 90% empirical circle (90th percentile radius from ensemble mean)
                 radii = np.hypot(xy[:, 0] - mu[0], xy[:, 1] - mu[1])
                 r90 = float(np.quantile(radii, 0.9))
                 raw_circle_in[src][idx] = float(np.hypot(truth_xy[0], truth_xy[1])) <= r90
@@ -181,7 +178,6 @@ def held_out(m, table, shapes, target=0.9):
 
 
 def date_equal_series(rows, column):
-    # Average within (date, day) first, then equally across days for each date — matches by_day(rows).mean()!
     return rows.groupby(["date", "day"])[column].mean().groupby("date").mean().sort_index().to_numpy()
 
 
@@ -314,7 +310,6 @@ def main():
     t2, s2 = load_data(YEARS["second"])
     print(f"Loaded Y1={len(t1)} checkpoints, Y2={len(t2)} checkpoints (0 missing ensembles).")
 
-    # 1. Year-1 LOO CV selection (strictly on Year 1, zero peeking at Year 2)
     rows = []
     for m in list(candidates()) + list(even_candidates()):
         out = held_out(m, t1, s1)
@@ -353,7 +348,6 @@ def main():
     for k in ("pair1_best", "pair1_even", "pair1_spread_circle", "opus1_best", "astra1_best"):
         print(f"  {k:<20}: {chosen[k]}")
 
-    # 2. Grade ONCE on Year 2
     name_map = load_name_map()
     y1_real = {name_map.get((d, b)) for d, b in zip(t1.date, t1.buoy)}
     summary, kept = {}, []
@@ -365,7 +359,6 @@ def main():
                 summary[name][target_str]["oracle_d10_km2"] = oracle_d10(m, t2, s2, default_spreads)
                 kept.append(res_rows.assign(method=name))
 
-    # Also add uncalibrated 90% empirical ellipses & circles for opus1, astra1, both!
     speed2 = np.array(SPEEDS)[np.digitize(t2.mobility_km, [29, 50], right=True)]
     for src in ("opus1", "astra1", "both"):
         for suffix, in_key, km2_key in (("uncorrected_ellipse", "raw_in", "raw_km2"), ("uncorrected_circle", "raw_circle_in", "raw_circle_km2")):
@@ -378,7 +371,6 @@ def main():
             summary.setdefault(name, {})["0.9"] = summarize(df_raw, y1_real, name_map)
             kept.append(df_raw.assign(method=name))
 
-    # 3. Reversed-halves check (calibrate on Y2, test on Y1)
     defs2 = {src: float(t2[f"spread_{src}"].median()) for src in ("opus1", "astra1", "both")}
     swapped = {}
     for name in ("pair1_best", "pair1_even", "opus1_best", "astra1_best", "opus1_circle", "astra1_circle", "pair1_circle"):
@@ -387,7 +379,6 @@ def main():
         g1 = grade_one(m, t1, s1, lim2, defs2)
         swapped[name] = {"coverage": float(date_equal_series(g1, "inside").mean()), "d10_km2": float(g1[g1.day == 10].groupby("date").km2.mean().mean())}
 
-    # 4. Independent verification of pair1_best
     saved_df = pd.concat(kept, ignore_index=True)
     verify_res = independent_verify(plan, t2, saved_df[saved_df.method == "pair1_best"])
     summary["_meta"] = {"swapped_Y2_to_Y1": swapped, "independent_verify": verify_res}

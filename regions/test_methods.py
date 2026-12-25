@@ -67,7 +67,6 @@ def test_missing_cloud_uses_calibration_spread_not_test_median():
 
 def test_equal_day_interval_matches_by_day_weighting():
     from grade import interval
-    # Day 2 has 100 rows (1.0), Day 10 has 10 rows (0.0); equal-day mean is 0.5 for every date
     rows = pd.DataFrame({
         "date": ["d1"] * 110 + ["d2"] * 110,
         "day": [2] * 100 + [10] * 10 + [2] * 100 + [10] * 10,

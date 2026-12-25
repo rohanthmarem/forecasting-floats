@@ -1,4 +1,5 @@
 import base64
+import json
 import mimetypes
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "post"
 OUT = ROOT / "Forecasting-Floats-Post.html"
+SPRITE_PATH = "`assets/img/${name}.webp`"
 
 
 def data_uri(path):
@@ -49,9 +51,8 @@ def main():
         if src == "assets/figures.js":
             code = code.replace('"assets/img/buoy.webp"', f'"{data_uri(SITE / "assets/img/buoy.webp")}"')
         elif src == "assets/sea.js":
-            for img in (SITE / "assets/img").glob("*.webp"):
-                code = code.replace(f'"assets/img/{img.name}"', f'"{data_uri(img)}"')
-                code = code.replace(f"'assets/img/{img.name}'", f"'{data_uri(img)}'")
+            sprites = {img.stem: data_uri(img) for img in (SITE / "assets/img").glob("*.webp") if f'"{img.stem}"' in code or f"{img.stem}:" in code}
+            code = code.replace(SPRITE_PATH, f"({json.dumps(sprites)})[name]")
         elif src in ("assets/trials.js", "assets/zones.js"):
             for res in (SITE / "assets/results").iterdir():
                 if res.is_file():
@@ -60,11 +61,14 @@ def main():
                 mapping = {res.name: data_uri(res) for res in (SITE / "assets/results").iterdir() if res.is_file()}
                 code = code.replace(
                     'href: "assets/results/" + name',
-                    f'href: ({__import__("json").dumps(mapping)})[name] || ("assets/results/" + name)',
+                    f"href: ({json.dumps(mapping)})[name]",
                 )
         return "<script>\n" + code + "\n</script>"
 
     page = re.sub(r'<script src="(assets/[^"]+)"></script>', replace_script, page)
+    left = re.findall(r"""["'`]assets/[^"'`]*""", page)
+    if left:
+        raise ValueError(f"Not embedded: {left}")
     OUT.write_text(page)
     print("wrote", OUT.name, len(page), "bytes")
 
