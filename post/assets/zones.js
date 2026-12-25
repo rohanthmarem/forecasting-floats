@@ -1,15 +1,32 @@
 window.zoneFigures = ({ el, leads }) => {
   const { examples, areas } = window.ZONES;
-  const COLORS = { zone: "#a63d8f", opus: "#d7533e", astra: "#007bc4", ink: "#202932", past: "#7c8791", sea: "#f6f9fb", grid: "#e0e8ef" };
-  const METHODS = [
-    ["blended", "Blended", COLORS.zone],
-    ["opus_circle", "Opus", COLORS.opus],
-    [null, "Wasson", null],
-    ["astra_circle", "Astra", COLORS.astra],
-    ["straight_line_circle", "Straight line", "#687f90"],
-    ["stay_put_circle", "Staying put", "#84978b"],
-  ];
-  const selected = { buoy: 0, day: 10, area: 10 };
+  const COLORS = { zone: "#a63d8f", speed: "#248779", opus: "#d7533e", astra: "#007bc4", raw: "#c4841d", ink: "#202932", past: "#7c8791", sea: "#f6f9fb", grid: "#e0e8ef" };
+  const SETS = {
+    indomain: [
+      ["indomain_blended", "Blended ellipse", COLORS.zone],
+      ["indomain_blended_by_speed", "Blended by speed", COLORS.speed],
+      ["indomain_astra_best_shape", "Astra-1 ellipse", COLORS.astra],
+      ["indomain_opus_best_shape", "Opus-1 ellipse", COLORS.opus],
+      ["indomain_raw_100_ellipse", "Raw 100-path ellipse", COLORS.raw],
+      ["indomain_astra_circle", "Astra-1 circle", "#579fd0"],
+      ["indomain_opus_circle", "Opus-1 circle", "#e38b7c"],
+      [null, "Wasson", null],
+      ["stay_put_circle", "Staying put circle", "#84978b"],
+      ["straight_line_circle", "Straight line circle", "#687f90"],
+    ],
+    ood: [
+      ["blended", "Blended ellipse", COLORS.zone],
+      ["blended_by_speed", "Blended by speed", COLORS.speed],
+      ["blended_circle", "Blended circle", "#c47ab3"],
+      ["opus_best_shape", "Opus ellipse", COLORS.opus],
+      ["astra_circle", "Astra circle", COLORS.astra],
+      ["opus_circle", "Opus circle", "#e38b7c"],
+      [null, "Wasson", null],
+      ["stay_put_circle", "Staying put circle", "#84978b"],
+      ["straight_line_circle", "Straight line circle", "#687f90"],
+    ],
+  };
+  const selected = { buoy: 0, day: 10, area: 10, suite: "indomain" };
   const rounded = (km2) => (km2 >= 10000 ? Math.round(km2 / 1000) * 1000 : Math.round(km2 / 100) * 100).toLocaleString("en-US");
   const outcome = (spot) => `${spot.inside ? "Caught" : "Missed"} on day ${spot.day}`;
 
@@ -72,6 +89,7 @@ window.zoneFigures = ({ el, leads }) => {
   }
 
   const days = leads.map((day) => [day, "Day " + day]);
+  const suites = [["indomain", "In-domain OSMC builds"], ["ood", "June-2021 builds (out of domain)"]];
 
   function zones(host, width) {
     const chart = el("div", {});
@@ -91,9 +109,11 @@ window.zoneFigures = ({ el, leads }) => {
 
   function area(host) {
     const list = el("div", { class: "bar-list", "aria-live": "polite" });
+    const note = el("p", { class: "trial-note" });
     const show = () => {
-      const widest = Math.max(...METHODS.filter(([method]) => method).map(([method]) => areas[method][selected.area][0]));
-      list.replaceChildren(...METHODS.map(([method, name, color]) => {
+      const methods = SETS[selected.suite];
+      const widest = Math.max(...methods.filter(([method]) => method).map(([method]) => areas[method][selected.area][0]));
+      list.replaceChildren(...methods.map(([method, name, color]) => {
         const track = el("span", { class: "bar-field", "aria-hidden": "true" });
         const value = el("span", { class: "bar-value" });
         if (method) {
@@ -106,12 +126,16 @@ window.zoneFigures = ({ el, leads }) => {
         }
         return el("div", { class: "bar-row" }, el("span", { class: "bar-name" }, name), track, value);
       }));
+      note.textContent = selected.suite === "indomain"
+        ? "In-domain OSMC builds (Astra-1 and Opus-1) calibrated on year 1 and scored on year 2. Plain circles under-covered in year 2 because year 2 buoys were faster. Wasson has only a 2021 total."
+        : "June-2021 Spotter builds running out of domain on OSMC drifters. Plain circles under-covered in year 2 (at exact 90% day-10 coverage, Astra and Opus circles need 117,000 to 119,000 km²).";
     };
     show();
     host.replaceChildren(
+      choices("Model set", suites, selected.suite, (value) => { selected.suite = value; show(); }),
       choices("Forecast day", days, selected.area, (value) => { selected.area = value; show(); }),
       list,
-      el("p", { class: "trial-note" }, "Wasson · only the 2021 total is available to us."),
+      note,
       el("div", { class: "sources" }, el("a", { href: "assets/results/zone-sizes.csv", download: "zone-sizes.csv" }, "Zone size and catch rate by day (CSV)")));
   }
 

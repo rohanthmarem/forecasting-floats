@@ -79,13 +79,16 @@ with ZipFile(dest/'simulations.zip','w',ZIP_DEFLATED,compresslevel=9) as z:
     z.write(sources/'paths.json','chart-km.json')
     z.writestr('SPOT-1249.csv',results[results.spotterId=='SPOT-1249'].to_csv(index=False))
 with ZipFile(dest/'float-data.zip','w',ZIP_DEFLATED,compresslevel=9) as z:
-    for f in ['replay-2021.csv','monthly-scores.csv','monthly-checkpoints.csv']:
+    for f in ['replay-2021.csv','monthly-scores.csv','monthly-checkpoints.csv','zones.csv','indomain-zones.csv']:
         z.write(dest/f,f)
     with ZipFile(dest/'simulations.zip') as archive:
         for f in archive.namelist():
             z.writestr('SPOT-1249/'+f,archive.read(f))
-    for f in ['daily-errors.csv','june-brief.txt','sandbox.py.txt']:
+    for f in ['daily-errors.csv','zone-sizes.csv','june-brief.txt','sandbox.py.txt']:
         z.write(root/'post/assets/results'/f,f)
+    for f in ['plan.json','summary.json','contest.json','indomain-plan.json','indomain-summary.json']:
+        z.write(root/'regions'/f,'regions/'+f)
+    z.write(root/'headtohead/record/result/summary.json','monthly/headtohead-metrics.json')
     z.write(root/'data/competition.csv','2021/competition.csv')
     z.write(root/'research/endpoints/sofar_archive_dec2_1700_2300Z.csv','2021/sofar_archive_dec2_1700_2300Z.csv')
     z.write(root/'results/locked/noon.csv','2021/dry-run.csv')

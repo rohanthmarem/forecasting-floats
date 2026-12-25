@@ -59,7 +59,7 @@
   };
 
   const guessState = { index: 0, guess: null, you: 0, model: 0, cursor: null };
-  const GUESS_BUOYS = ["SPOT-1249", "SPOT-1189", "SPOT-1325", "SPOT-1186", "SPOT-1297"];
+  const GUESS_BUOYS = ["SPOT-1297", "SPOT-1186", "SPOT-1249", "SPOT-1189", "SPOT-1325"];
 
   function guess(host, width) {
     const buoy = byId(GUESS_BUOYS[guessState.index]);
