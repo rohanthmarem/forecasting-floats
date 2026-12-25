@@ -84,8 +84,10 @@ python3 -m venv .venv
 # 1. Verify the locked 2021 DARPA replay (Astra 472, Opus 574)
 .venv/bin/python -B clean2021/check_replay.py
 
-# 2. Run the automated verification suite (72 tests)
-.venv/bin/pytest -q regions/ bench/test_score.py test_replay.py blind/test_blind.py blind/test_blind_results.py
+# 2. Run the automated verification suite (48 tests out of the box; +24 in blind/ after unpacking v1.0.0 raw inputs)
+.venv/bin/pytest -q regions/ bench/test_score.py test_replay.py
+# Optional (requires blind raw inputs from release v1.0.0):
+# .venv/bin/pytest -q blind/test_blind.py blind/test_blind_results.py
 
 # 3. Verify the in-domain headtohead search zones (after unpacking headtohead-ensembles.tar.gz from release v1.1.0)
 .venv/bin/python -B regions/indomain.py all
