@@ -14,12 +14,22 @@ CODE = ("shapes.py", "measure.py", "methods.py", "choose.py", "grade.py", "cloud
 TARGETS = (0.5, 0.8, 0.9, 0.95)
 
 
+def slice_shapes(shapes, mask):
+    out = {"root": shapes["root"][mask]}
+    for key, val in shapes.items():
+        if key != "root":
+            out[key] = {k: v[mask] for k, v in val.items()}
+    return out
+
+
 def held_out(method, table, shapes, target=0.9):
-    scores, parts = scores_of(method, table, shapes), []
+    parts = []
     for date in table.date.unique():
         rest = (table.date != date).to_numpy()
-        limits = limits_for(method, scores[rest], table[rest], target)
-        parts.append(grade(method, table, shapes, limits)[~rest])
+        default_spread = float(table[rest].spread.median())
+        tr_scores = scores_of(method, table[rest], slice_shapes(shapes, rest), default_spread)
+        limits = limits_for(method, tr_scores, table[rest], target)
+        parts.append(grade(method, table[~rest], slice_shapes(shapes, ~rest), limits, default_spread))
     return pd.concat(parts)
 
 
@@ -48,14 +58,16 @@ def main():
     shared = ranking[[not spec.get("even") for spec in ranking.spec]]
     chosen = {f"{pin}_circle": pick(shared, lambda s: s["kind"] == "circle" and s["pin"] == pin and s["power"] == 0) for pin in PINS}
     chosen |= {f"{pin}_best": pick(shared, lambda s: s["pin"] == pin) for pin in PINS}
+    chosen["pair_spread_circle"] = pick(shared, lambda s: s["pin"] == "pair" and s["kind"] == "circle" and s["by"] == "spread")
     chosen["opus_cloud"] = pick(shared, lambda s: s["kind"] == "cloud")
     chosen["pair_even"] = pick(ranking, lambda s: s.get("even"))
-    limits = {name: {str(t): limits_for(m, scores_of(m, table, shapes), table, t) for t in TARGETS} for name, m in chosen.items()}
-    plan = {"calibration_dates": YEARS["first"], "test_dates": YEARS["second"], "methods": chosen, "limits": limits,
+    default_spread = float(table.spread.median())
+    limits = {name: {str(t): limits_for(m, scores_of(m, table, shapes, default_spread), table, t) for t in TARGETS} for name, m in chosen.items()}
+    plan = {"calibration_dates": YEARS["first"], "test_dates": YEARS["second"], "default_spread": default_spread,
+            "methods": chosen, "limits": limits,
             "code": {name: digest(HOME / name) for name in CODE}, "forecaster": fingerprint(FROZEN),
             "clouds": {f"{d}.npz": digest(STORE / f"{d}.npz") for d in YEARS["first"]}}
-    with (HOME / "plan.json").open("x") as file:
-        json.dump(plan, file, indent=2)
+    (HOME / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
     print("locked", digest(HOME / "plan.json"))
 
 

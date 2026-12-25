@@ -43,42 +43,44 @@ def groups_of(method, table):
     return days + " " + np.array(SPEEDS)[np.digitize(table.mobility_km, [29, 50], right=True)]
 
 
-def outline(method, table, shapes):
+def outline(method, table, shapes, default_spread=None):
     circle = np.broadcast_to(np.eye(2), (len(table), 2, 2))
     if method["by"] == "movement":
         return circle * (table.mobility_km.clip(lower=1).to_numpy() ** method["power"])[:, None, None]
-    root = np.where(np.isnan(shapes["root"]), circle * float(table.spread.median()), shapes["root"])
+    fallback = float(table.spread.median()) if default_spread is None else float(default_spread)
+    root = np.where(np.isnan(shapes["root"]), circle * fallback, shapes["root"])
     if method["kind"] == "circle":
         return circle * (np.sqrt(np.linalg.det(root)) ** method["power"])[:, None, None]
     sizes, axes = np.linalg.eigh(root @ root.transpose(0, 2, 1))
     return axes * sizes[:, None, :] ** (method["power"] / 2)
 
 
-def scores_of(method, table, shapes):
+def scores_of(method, table, shapes, default_spread=None):
     if method["kind"] == "cloud":
         level = shapes[method["smoothing"]]["level"][:, STRETCHES.tolist().index(method["stretch"])]
         return np.where(np.isnan(level), np.inf, level)
     offset = table[[f"{method['pin']}_east", f"{method['pin']}_north"]].to_numpy()
-    return np.linalg.norm(np.linalg.solve(outline(method, table, shapes), offset[..., None])[..., 0], axis=1)
+    return np.linalg.norm(np.linalg.solve(outline(method, table, shapes, default_spread), offset[..., None])[..., 0], axis=1)
 
 
-def areas_of(method, table, shapes, limits):
+def areas_of(method, table, shapes, limits, default_spread=None):
     limit = groups_of(method, table).map(limits).to_numpy()
     if method["kind"] == "cloud":
         curves = shapes[method["smoothing"]]["area"]
         return np.array([np.interp(q, MASSES, curve) for q, curve in zip(limit, curves)]) * method["stretch"] ** 2
-    return np.pi * limit ** 2 * np.abs(np.linalg.det(outline(method, table, shapes)))
+    return np.pi * limit ** 2 * np.abs(np.linalg.det(outline(method, table, shapes, default_spread)))
 
 
 def limits_for(method, scores, table, target):
     return pd.Series(scores).groupby(groups_of(method, table).to_numpy()).apply(bar, target).to_dict()
 
 
-def grade(method, table, shapes, limits):
-    scores = scores_of(method, table, shapes)
+def grade(method, table, shapes, limits, default_spread=None):
+    scores = scores_of(method, table, shapes, default_spread)
     speed = np.array(SPEEDS)[np.digitize(table.mobility_km, [29, 50], right=True)]
     return pd.DataFrame({"date": table.date, "buoy": table.buoy, "day": table.day, "mobility_km": table.mobility_km, "speed": speed,
-                         "inside": scores <= groups_of(method, table).map(limits).to_numpy(), "km2": areas_of(method, table, shapes, limits)})
+                         "inside": scores <= groups_of(method, table).map(limits).to_numpy(),
+                         "km2": areas_of(method, table, shapes, limits, default_spread)})
 
 
 def by_day(rows):

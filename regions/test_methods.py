@@ -51,3 +51,27 @@ def test_even_limits_hold_for_every_speed():
     limits = limits_for(method, scores_of(method, first, None), first, 0.9)
     covered = grade(method, second, None, limits).groupby("speed").inside.mean()
     assert len(limits) == 15 and (covered - 0.9).abs().max() < 0.015
+
+
+def test_missing_cloud_uses_calibration_spread_not_test_median():
+    table = table_of(np.random.default_rng(5), 4)
+    table["spread"] = [100.0, 200.0, 300.0, 400.0]
+    shapes = {"root": np.full((4, 2, 2), np.nan)}
+    method = {"kind": "circle", "pin": "opus", "by": "spread", "power": 1.0}
+    a1 = areas_of(method, table, shapes, dict.fromkeys(map(str, LEADS), 1.0), default_spread=25.0)
+    table["spread"] = [1.0, 2.0, 3.0, 4.0]
+    a2 = areas_of(method, table, shapes, dict.fromkeys(map(str, LEADS), 1.0), default_spread=25.0)
+    np.testing.assert_allclose(a1, np.pi * 25.0 ** 2)
+    np.testing.assert_allclose(a1, a2)
+
+
+def test_equal_day_interval_matches_by_day_weighting():
+    from grade import interval
+    # Day 2 has 100 rows (1.0), Day 10 has 10 rows (0.0); equal-day mean is 0.5 for every date
+    rows = pd.DataFrame({
+        "date": ["d1"] * 110 + ["d2"] * 110,
+        "day": [2] * 100 + [10] * 10 + [2] * 100 + [10] * 10,
+        "inside": [1.0] * 100 + [0.0] * 10 + [1.0] * 100 + [0.0] * 10,
+    })
+    lo, hi = interval(rows, "inside", equal_days=True)
+    assert abs(lo - 0.5) < 1e-12 and abs(hi - 0.5) < 1e-12
